@@ -242,6 +242,12 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
   font-family:var(--tc);font-weight:500;font-size:14px;line-height:1.4;
   color:var(--white);margin-top:2px;
 }
+.play-now{display:inline-flex;align-items:center;gap:10px;margin:18px 0 4px;min-height:48px;padding:0 20px;background:var(--black);color:var(--white);font-family:var(--tc);font-weight:900;font-size:16px;letter-spacing:.04em;border-left:6px solid var(--red);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.play-now .pn-dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:pnblink 1s steps(2) infinite}
+.play-now .pn-arr{font-family:var(--mono);color:var(--red)}
+.play-now:active{transform:translateY(1px)}
+@keyframes pnblink{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.play-now .pn-dot{animation:none}}
 .ha-cta{
   display:inline-flex;align-items:center;gap:10px;
   background:var(--red);color:var(--white);
@@ -288,7 +294,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
 /* ═════ TERMINAL SECTION (preserved from v1, restyled envelope) ═════ */
 .terminal-sect{
   background:var(--black);color:var(--white);
-  padding:64px var(--gutter);
+  padding:36px var(--gutter) 44px;
   border-bottom:1px solid var(--black);
   position:relative;overflow:hidden;
 }
@@ -299,7 +305,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
   font-family:var(--tc);font-weight:900;
   font-size:clamp(38px,10vw,72px);
   line-height:.95;letter-spacing:-.03em;
-  margin:24px 0 40px;
+  margin:14px 0 22px;
 }
 .th-white{color:var(--white);display:block}
 .th-gold{color:var(--term-gold);display:block;margin-top:8px}
@@ -343,6 +349,24 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
 .t-line.warn{color:var(--term-gold);padding-left:12px}
 .t-line.dim{color:rgba(201,162,39,.4);padding-left:12px;font-size:12px}
 .t-prompt{color:var(--term-gold);flex-shrink:0}
+/* News marquee (terminal colors unchanged) */
+.terminal-body{height:calc(5 * 1.95 * min(16px,4.1vw) + 36px);min-height:0;padding:18px 18px}
+.terminal-lines{position:relative}
+.t-line.news-hl{display:block;font-size:min(16px,4.1vw);line-height:1.95;margin:0;padding-left:0;white-space:nowrap;overflow:hidden;min-height:1.95em}
+.news-hl a{color:inherit;text-decoration:none}
+.news-hl .prompt{color:currentColor;margin-right:.45em;opacity:.8}
+.t-line.out{display:block;word-break:break-word}
+.t-new{animation:tIn .35s ease-out}
+@keyframes tIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.news-hl .t-cursor{color:currentColor}
+.news-hl.c0{color:#FFE14A;text-shadow:0 0 10px rgba(255,225,74,.35)}
+.news-hl.c1{color:#E0B62E}
+.news-hl.c2{color:#3EE577;text-shadow:0 0 10px rgba(62,229,119,.28)}
+.news-hl .kw{color:inherit}
+.t-line.t-meta{display:block;padding-left:12px;margin:0 0 18px;font-family:var(--mono);font-size:11px;letter-spacing:.04em}
+.t-link{color:rgba(201,162,39,.62);text-decoration:underline dotted rgba(201,162,39,.45);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:var(--touch)}
+.t-link:active{opacity:.7}
+@media(min-width:900px){.terminal-body{padding:18px 26px}}
 .t-cursor{display:inline;color:var(--term-teal);animation:blink .8s step-end infinite;margin-left:1px}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
 .drone-row{
@@ -608,10 +632,13 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
 }
 @media(min-width:720px){
   .demo{border-right:1px solid var(--black)}
-  .demo:last-child{border-right:none}
+  .demo:nth-child(2n){border-right:none}
 }
 .demo-a{background:var(--red);color:var(--white)}
-.demo-b{background:var(--black);color:var(--white)}
+.demo-b,.demo-c{background:var(--black);color:var(--white)}
+.demo-d{background:var(--red);color:var(--white)}
+.demo-d:hover{background:var(--red-dark)}
+.demo-play{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;background:var(--white);color:var(--black);padding:3px 8px;margin-left:8px;vertical-align:middle}
 .demo:hover{transform:none}
 .demo-a:hover{background:var(--red-dark)}
 .demo-tag{
@@ -779,9 +806,13 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
   .hero-content{padding:100px 40px 40px}
   .hero-action{padding:28px 40px}
   .sect{padding:96px 40px}
-  .terminal-sect{padding:96px 40px}
+  .terminal-sect{padding:56px 40px 64px}
   .foot{padding:80px 40px 40px}
 }
+#loop-note{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:var(--black);color:var(--white);border-left:4px solid var(--red);padding:12px 14px;display:flex;gap:12px;align-items:center;font-family:var(--tc);font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#loop-note[hidden]{display:none}
+#loop-note a{color:var(--white);font-weight:700;border-bottom:2px solid var(--red);white-space:nowrap}
+#loop-note button{margin-left:auto;background:none;border:0;color:var(--white);font-size:16px;min-width:var(--touch);min-height:var(--touch)}
 </style>
 </head>
 <body>
@@ -837,12 +868,13 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
       <span class="l1">食品科學系<span class="redbar"></span></span>
     </h1>
     <div class="hero-en">Department<span class="divide">/</span>of<span class="divide">/</span>Food Science</div>
+    <a class="play-now" href="#demos"><span class="pn-dot" aria-hidden="true"></span>立刻玩食科小遊戲<span class="pn-arr" aria-hidden="true">→</span></a>
 
     <div class="hero-meta-row">
       <div class="hero-meta-item">
         <div class="hm-lbl">Founded</div>
         <div class="hm-val"><span class="tc">創系四十餘年</span></div>
-        <div class="hm-note">創系四十餘年</div>
+        <div class="hm-note">東海大學農業暨健康學院</div>
       </div>
       <div class="hero-meta-item">
         <div class="hm-lbl">Focus</div>
@@ -874,7 +906,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
   <div class="sect-inner">
     <div class="eyebrow reveal">
       <span class="dot"></span>
-      <span>LIVE RESEARCH TERMINAL / 即時研究終端</span>
+      <span>LIVE NEWS TERMINAL / 系所最新動態</span>
       <span class="rulet"></span>
     </div>
     <h2 class="terminal-heading reveal">
@@ -884,7 +916,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
     <div class="terminal-container reveal">
       <div class="terminal-titlebar">
         <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
-        <span class="t-title">foodsci-ai-research.py — 東海大學食品科學系</span>
+        <span class="t-title">thu-foodsci-news.py — 東海大學食品科學系</span>
       </div>
       <div class="terminal-body">
         <canvas id="matrix-rain"></canvas>
@@ -1117,7 +1149,7 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
           <span>Interactive Demos</span>
         </div>
         <h2 class="sect-h2">AI × 食品科學<br>互動教學</h2>
-        <p class="sect-lead">從烘焙到殺菌，用參數與慢動作動畫，解釋食品科學背後的物理化學原理。</p>
+        <p class="sect-lead">從烘焙到殺菌，用參數與慢動作動畫，解釋食品科學背後的物理化學原理。C、D 兩款是可以直接上手的食品科學小遊戲。</p>
       </div>
     </div>
   </div>
@@ -1136,6 +1168,20 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
       <h3 class="demo-title">超聲波殺菌<br>空穴效應劇場</h3>
       <p class="demo-desc">以慢動作重現空穴氣泡形成與內爆過程、擊穿 E. coli 細胞膜；並附上空穴強度、Weibull 殺菌動力學與 RSM 響應面的理論解說。</p>
       <span class="demo-more">Enter theater <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="demo demo-c" href="games/mode-c/">
+      <div class="demo-tag">Game · Human vs. AI<span class="demo-play">PLAY</span></div>
+      <div class="demo-num">C</div>
+      <h3 class="demo-title">智慧工廠<br>輸送帶品管</h3>
+      <p class="demo-desc">60 秒內當品管員，在越跑越快的輸送帶上揪出融化、破裂、變形、份量不對的冰淇淋，機械手臂幫你夾走瑕疵品。</p>
+      <span class="demo-more">Start QC <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="demo demo-d" href="games/microbe-go/">
+      <div class="demo-tag">Game · Microbe GO<span class="demo-play">PLAY</span></div>
+      <div class="demo-num">D</div>
+      <h3 class="demo-title">食科萌菌<br>微生物收集</h3>
+      <p class="demo-desc">走進小鎮的麵包店，收集讓麵包膨脹的酵母菌包包 BUBU，翻開圖鑑認識牠的學名和本事。</p>
+      <span class="demo-more">Explore <span aria-hidden="true">→</span></span>
     </a>
   </div>
 </section>
@@ -1379,111 +1425,175 @@ document.querySelectorAll('.menu a[href^="#"]').forEach(a=>{
   },55);
 })();
 
-// ── TERMINAL TYPEWRITER ──
-const termLines=[
-  {type:'cmd',text:'$ python analyze_fermentation.py --model precision_yeast_v3'},
-  {type:'dim',text:'Loading microbial dataset... 12,847 samples'},
-  {type:'out',text:'Training AI fermentation model...'},
-  {type:'out-zh',text:'✓ 風味穩定度提升 +43% vs traditional method'},
-  {type:'success',text:'✓ Yeast strain: Saccharomyces cerevisiae THU-2025'},
-  {type:'cmd',text:'$ python food_safety_detect.py --sensor IoT_array'},
-  {type:'out',text:'Scanning pathogens across 256 sensor nodes...'},
-  {type:'out-zh',text:'✓ 大腸桿菌偵測：陰性 (E. coli: NEGATIVE)'},
-  {type:'success',text:'✓ HACCP_sensor.detect() → pathogen_free | acc: 99.1%'},
-  {type:'warn',text:'⚠ Aflatoxin: 1.2 ppb → within TFDA regulatory limit'},
-  {type:'drone',text:''},
-  {type:'out',text:'UAV fleet: 8 units | Coverage: 320 hectares'},
-  {type:'out-zh',text:'✓ 作物病蟲害偵測完成 → 染病區域：2.3%'},
-  {type:'out',text:'Water usage ↓ 28% via ML irrigation prediction'},
-  {type:'cmd',text:'$ python recipe_ai.py --target "low-sodium soy sauce"'},
-  {type:'out-zh',text:'✓ 配方生成完畢 → sodium ↓42% | umami: 9.2/10'},
-  {type:'cmd',text:'$ _'},
-];
+// ── TERMINAL NEWS MARQUEE（官網新聞亮點跑馬燈）──
+// Data: data/news-highlights.json (updated monthly) -> embedded copy. One sentence per item, typewriter style.
+// Every official link is forced to carry desktop=true (no bounce-back loop).
+(function(){
+  const box=document.getElementById('terminal-lines');
+  const body=box && box.closest('.terminal-body');
+  if(!box||!body) return;
+  // Monthly update: replace data/news-highlights.json only (FALLBACK below is a copy for offline use)
+  const SOURCES=['data/news-highlights.json'];
+  const FALLBACK={version:'2026-12-04',items:[{"src": "foodsci", "src_label": "東海食科", "id": 120, "date": "2026-07-14", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=120&desktop=true", "keywords": ["生成式 AI", "冠軍"], "highlight": ["生成式 AI 助攻，食科奪 AI 競賽冠軍"]}, {"src": "thu", "src_label": "東海大學", "id": 2026040052, "date": "2026-04-22", "url": "https://tevent.thu.edu.tw/tEvent_front/tEvent.php?type=0&page=1&conference_code=2026040052", "keywords": ["精準營養"], "highlight": ["食科承辦教育部精準營養課程"]}, {"src": "thu", "src_label": "東海大學", "id": 20260420, "date": "2026-04-20", "url": "https://www.thu.edu.tw/", "keywords": ["AI", "永續"], "highlight": ["AI × 永續，東海三連霸天下公民獎"]}, {"src": "foodsci", "src_label": "東海食科", "id": 117, "date": "2026-04-18", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&id=117&desktop=true", "keywords": ["AI", "決策者"], "highlight": ["AI 是工具，食品科學家才是決策者"]}, {"src": "foodsci", "src_label": "東海食科", "id": 116, "date": "2026-04-18", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&id=116&desktop=true", "keywords": ["跨足", "營養"], "highlight": ["食品科學：跨足農業、化學與營養"]}, {"src": "thu", "src_label": "東海大學", "id": 4581, "date": "2026-03-26", "url": "https://www.thu.edu.tw/web/news/detail.php?cid=23&id=4581", "keywords": ["日本", "火星任務基地"], "highlight": ["日本鳥取大學來訪，參觀火星任務基地"]}, {"src": "foodsci", "src_label": "東海食科", "id": 111, "date": "2026-03-14", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=111&desktop=true", "keywords": ["發酵", "金獎"], "highlight": ["本土酵母發酵咖啡，奪教育部金獎"]}, {"src": "thu", "src_label": "東海大學", "id": 20260310, "date": "2026-03-10", "url": "https://tpitph.thu.edu.tw/", "keywords": ["AIoT", "智慧監控"], "highlight": ["食品加工實作區導入 AIoT 智慧監控"]}, {"src": "foodsci", "src_label": "東海食科", "id": 105, "date": "2026-01-18", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=105&desktop=true", "keywords": ["校友楷模", "20%"], "highlight": ["校友楷模：讓薯片產能提升 20%"]}, {"src": "foodsci", "src_label": "東海食科", "id": 92, "date": "2025-12-29", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=92&desktop=true", "keywords": ["龍眼花", "腸道保健"], "highlight": ["龍眼花開發成腸道保健生技產品"]}, {"src": "foodsci", "src_label": "東海食科", "id": 70, "date": "2025-12-12", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=70&desktop=true", "keywords": ["創新實務"], "highlight": ["食科生獲創新實務實作競賽獎"]}, {"src": "foodsci", "src_label": "東海食科", "id": 68, "date": "2025-12-08", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=68&desktop=true", "keywords": ["質譜技術", "食品安全"], "highlight": ["用質譜技術為食品安全把關"]}, {"src": "foodsci", "src_label": "東海食科", "id": 67, "date": "2025-11-28", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=67&desktop=true", "keywords": ["AI", "食品科學"], "highlight": ["AI 工具走進食品科學研究"]}, {"src": "foodsci", "src_label": "東海食科", "id": 21, "date": "2024-12-11", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=21&desktop=true", "keywords": ["康普茶", "食力創新"], "highlight": ["柳橙康普茶發泡錠，食力創新得獎"]}, {"src": "foodsci", "src_label": "東海食科", "id": 22, "date": "2024-12-11", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=22&desktop=true", "keywords": ["紅豆威士忌", "創新"], "highlight": ["紅豆威士忌《忌相思》創新得獎"]}]};
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  let visible=false;
+  const waitVisible=async()=>{while(!visible||document.hidden){await sleep(400);}};
 
-const tlContainer=document.getElementById('terminal-lines');
-
-termLines.forEach((line)=>{
-  if(line.type==='drone'){
-    const dr=document.createElement('div');
-    dr.className='drone-row';
-    dr.style.opacity='0';
-    dr.innerHTML='<div class="drone-icon-anim">🚁</div><div style="flex:1"><div style="font-size:9px;color:rgba(201,162,39,.5);margin-bottom:4px;font-family:\'Space Mono\',monospace;letter-spacing:.08em">UAV AGRICULTURAL SCAN</div><div class="drone-bar"><div class="drone-bar-fill"></div></div></div><div style="color:#3EE577;font-size:10px;font-family:\'Space Mono\',monospace;margin-left:8px">72%</div>';
-    tlContainer.appendChild(dr); return;
+  function desktopUrl(it){
+    const fallback='https://foodsci.thu.edu.tw/web/news/list.php?desktop=true';
+    try{
+      const u=new URL(it.url||('https://foodsci.thu.edu.tw/web/news/detail.php?cid='+(it.cid||'')+'&id='+it.id));
+      if(/(^|\.)foodsci\.thu\.edu\.tw$/i.test(u.hostname)){u.searchParams.set('desktop','true');return u.toString();}
+      if(/(^|\.)thu\.edu\.tw$/i.test(u.hostname)) return u.toString();
+      return fallback;
+    }catch(e){return fallback;}
   }
-  const div=document.createElement('div');
-  div.className='t-line '+line.type;
-  div.style.opacity='0';
-  div.dataset.fullText = line.text;
-  if(line.type==='cmd'){
-    div.innerHTML='<span class="t-prompt">$</span><span class="t-typed"></span><span class="t-cursor">█</span>';
-  } else {
-    div.innerHTML='<span class="t-typed"></span>';
+  function valid(d){
+    return d&&Array.isArray(d.items)&&d.items.filter(it=>it&&it.id&&Array.isArray(it.highlight)&&it.highlight.length).length>=2;
   }
-  tlContainer.appendChild(div);
-});
-
-function typewriterLine(el, fullText, speed, onDone){
-  el.style.opacity = '1';
-  const typedEl = el.querySelector('.t-typed');
-  const cursorEl = el.querySelector('.t-cursor');
-  if(!typedEl){ el.style.opacity='1'; if(onDone) onDone(); return; }
-  const text = fullText.replace(/^\$ /, '');
-  let i = 0;
-  typedEl.textContent = '';
-  if(cursorEl) cursorEl.style.display='inline';
-  const interval = setInterval(()=>{
-    typedEl.textContent += text[i];
-    i++;
-    if(i >= text.length){
-      clearInterval(interval);
-      if(cursorEl) cursorEl.style.display='none';
-      if(onDone) onDone();
+  async function load(){
+    for(const src of SOURCES){
+      try{
+        const ctl=('AbortController' in window)?new AbortController():null;
+        const t=ctl?setTimeout(()=>ctl.abort(),5000):0;
+        const r=await fetch(src+(src.indexOf('?')<0?'?t=':'&t=')+Math.floor(Date.now()/600000),{cache:'no-store',signal:ctl?ctl.signal:undefined});
+        if(t) clearTimeout(t);
+        if(!r.ok) continue;
+        const d=await r.json();
+        if(valid(d)) return d;
+      }catch(e){/* try next source */}
     }
-  }, speed);
-}
+    return FALLBACK;
+  }
 
-function showDroneLine(el, onDone){
-  el.style.opacity='1';
-  setTimeout(onDone, 400);
-}
-
-function runTerminal(){
-  const els = Array.from(tlContainer.children);
-  let idx = 0;
-  function next(){
-    if(idx >= els.length) return;
-    const el = els[idx++];
-    if(el.classList.contains('drone-row')){
-      showDroneLine(el, ()=> setTimeout(next, 150));
-    } else {
-      const fullText = el.dataset.fullText || '';
-      const isCmd = el.classList.contains('cmd');
-      const speed = isCmd ? 28 : 12;
-      if(el.classList.contains('dim') || fullText.length < 20){
-        el.style.opacity='1';
-        const typedEl = el.querySelector('.t-typed');
-        if(typedEl) typedEl.textContent = fullText.replace(/^\$ /,'');
-        setTimeout(next, 80);
-      } else {
-        typewriterLine(el, fullText, speed, ()=> setTimeout(next, isCmd ? 180 : 80));
+  // keep the newest lines; drop the oldest once the window is full (marquee scroll)
+  function trim(){
+    let guard=0;
+    while(box.offsetHeight>body.clientHeight-36 && box.firstChild && guard++<40){
+      box.removeChild(box.firstChild);
+      // never leave a date/link line without its sentence
+      while(box.firstChild && box.firstChild.classList && box.firstChild.classList.contains('t-meta')) box.removeChild(box.firstChild);
+    }
+  }
+  function addLine(cls){
+    const div=document.createElement('div');
+    div.className='t-line '+cls+' t-new';
+    box.appendChild(div);
+    trim();
+    return div;
+  }
+  // Classic typewriter: fast keystrokes with slight human jitter, block cursor, short pause on punctuation
+  // split a sentence into plain / keyword segments so keywords can be coloured while typing
+  function segments(text,kws){
+    const marks=new Array(Array.from(text).length).fill(false);
+    const chars=Array.from(text);
+    (kws||[]).forEach(k=>{
+      const kk=String(k||'').trim(); if(!kk) return;
+      const flat=chars.join(''); let from=0, at;
+      while((at=flat.indexOf(kk,from))>=0){
+        const start=Array.from(flat.slice(0,at)).length, len=Array.from(kk).length;
+        for(let j=start;j<start+len;j++) marks[j]=true;
+        from=at+kk.length;
       }
+    });
+    const segs=[];
+    chars.forEach((c,i)=>{
+      const last=segs[segs.length-1];
+      if(last&&last.kw===marks[i]) last.t.push(c); else segs.push({kw:marks[i],t:[c]});
+    });
+    return segs;
+  }
+  // Classic typewriter: fast keystrokes with slight human jitter, block cursor, short pause on punctuation
+  async function type(el,text,speed,kws){
+    const cur=document.createElement('span'); cur.className='t-cursor'; cur.textContent='█';
+    el.appendChild(cur);
+    const segs=segments(text,kws);
+    for(const sg of segs){
+      const span=document.createElement('span'); if(sg.kw) span.className='kw';
+      el.insertBefore(span,cur);
+      if(reduce){span.textContent=sg.t.join(''); continue;}
+      for(let i=0;i<sg.t.length;i++){
+        await waitVisible();
+        span.textContent+=sg.t[i];
+        const jitter=speed*(0.6+Math.random()*0.8);
+        await sleep(/[，。、；：]/.test(sg.t[i])?speed*3:jitter);
+      }
+      trim();
+    }
+    if(!reduce) await sleep(120);
+    cur.remove(); trim();
+  }
+
+  // Old-school typewriter: one news item per line, typed fast; each line one colour
+  // (bright yellow / yellow / bright green in turn); older lines roll up and out
+  async function run(){
+    const data=await load();
+    const items=data.items.filter(it=>it&&Array.isArray(it.highlight)&&it.highlight.length);
+    box.textContent='';
+    await waitVisible();
+    let k=0;
+    for(;;){
+      const it=items[k%items.length];
+      const line=document.createElement('div');
+      line.className='t-line out-zh news-hl t-new c'+(k%3); k++;
+      const a=document.createElement('a'); a.target='_blank'; a.rel='noopener noreferrer';
+      a.href=desktopUrl(it);
+      a.setAttribute('aria-label',String(it.highlight[0]||'')+'，點一下閱讀全文');
+      const pr=document.createElement('span'); pr.className='prompt'; pr.textContent='▸';
+      line.appendChild(pr); line.appendChild(a); box.appendChild(line); trim();
+      await waitVisible();
+      await type(a,String(it.highlight[0]||''),reduce?0:16);
+      await sleep(reduce?4000:450);
     }
   }
-  next();
-}
 
-let terminalPlayed = false;
-const termIO=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting && !terminalPlayed){
-      terminalPlayed = true;
-      runTerminal();
-      termIO.unobserve(e.target);
-    }
-  });
-},{threshold:.05});
-termIO.observe(document.querySelector('.terminal-container'));
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(es=>es.forEach(e=>{visible=e.isIntersecting;}),{threshold:.05})
+      .observe(document.querySelector('.terminal-container'));
+  }else{visible=true;}
+  run();
+})();
 </script>
 
+<!-- LOOP-NOTICE: if the official site keeps sending this tab back here, show a manual
+     "open desktop version" bar. Display only; it never navigates on its own. -->
+<div id="loop-note" role="status" hidden>
+  <span>官網似乎一直把你帶回手機版？</span>
+  <a href="https://foodsci.thu.edu.tw/?desktop=true" target="_blank" rel="noopener noreferrer">改用電腦版開啟 ↗</a>
+  <button type="button" aria-label="關閉提示" onclick="this.parentNode.hidden=true">✕</button>
+</div>
+<script>
+(function(){
+  try{
+    if(!/(^|\.)foodsci\.thu\.edu\.tw$/i.test(new URL(document.referrer).hostname)) return;
+    var k='thu_fs_bounce',now=Date.now(),list=JSON.parse(sessionStorage.getItem(k)||'[]');
+    list=list.filter(function(t){return now-t<90000;}); list.push(now);
+    sessionStorage.setItem(k,JSON.stringify(list));
+    if(list.length>=2) document.getElementById('loop-note').hidden=false;
+  }catch(e){}
+})();
+</script>
+<!-- DESKTOP-LINK-GUARD v1: every link to foodsci.thu.edu.tw carries desktop=true, so the
+     official site never bounces the visitor back to this mobile site. This page never
+     redirects by itself. Checked in CI by scripts/check_desktop_links.py -->
+<script>
+(function(){
+  var HOST=/(^|\.)foodsci\.thu\.edu\.tw$/i;
+  function fix(a){
+    try{
+      var u=new URL(a.getAttribute('href'),location.href);
+      if(!HOST.test(u.hostname)) return;
+      if(u.searchParams.get('desktop')!=='true'){u.searchParams.set('desktop','true');a.href=u.toString();}
+    }catch(e){}
+  }
+  function all(){var l=document.querySelectorAll('a[href]');for(var i=0;i<l.length;i++)fix(l[i]);}
+  all();
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[href]'):null; if(a) fix(a);
+  },true);
+  document.addEventListener('DOMContentLoaded',all);
+})();
+</script>
 </body>
 </html>
