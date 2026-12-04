@@ -1,0 +1,1890 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>遊戲二 Mode C 輸送帶品管</title>
+    <style>
+      :root{
+        color-scheme: light dark;
+        --bg:#f2f3f5;
+        --card:#ffffff;
+        --ink:#16191d;
+        --muted:#5c6670;
+        --line:#dde1e6;
+        --red:#e30613;
+        --red-deep:#b00510;
+        --gold:#f5a300;
+        --gold-deep:#b97e00;
+        --mint:#0da678;
+        --soft:#eceff2;
+        --shadow:0 10px 28px rgba(22,25,29,.10);
+        --nav-bg:rgba(255,255,255,.94);
+        --hud-bg:#ffffff;
+        --hud-ink:#16191d;
+        --hud-lab:#8a939c;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#101214;
+          --card:#1a1d20;
+          --ink:#f0f2f4;
+          --muted:#9aa3ab;
+          --line:#2c3034;
+          --soft:#22262a;
+          --shadow:0 10px 28px rgba(0,0,0,.5);
+          --nav-bg:rgba(16,18,20,.94);
+          --hud-bg:#1d2126;
+          --hud-ink:#f0f2f4;
+          --hud-lab:#8a939c;
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        background:
+          linear-gradient(rgba(22,25,29,.045) 1px,transparent 1px),
+          linear-gradient(90deg,rgba(22,25,29,.045) 1px,transparent 1px),
+          var(--bg);
+        background-size:44px 44px,44px 44px,auto;
+        color:var(--ink);
+        font-family:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+        line-height:1.65;
+        padding-bottom:86px;
+        -webkit-tap-highlight-color:transparent;
+      }
+      button{ font-family:inherit; cursor:pointer; }
+      img{ display:block; }
+      .mono{ font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+
+      /* ---------- cleanroom header ---------- */
+      .fab-head{
+        position:relative;
+        overflow:hidden;
+        background:linear-gradient(180deg,#ffffff 0%,#eef0f2 78%,#e4e8ec 100%);
+        color:var(--ink);
+        padding:36px 20px 40px;
+        text-align:center;
+        border-bottom:1.5px solid var(--line);
+      }
+      .fab-head::before{
+        content:"";position:absolute;inset:0;
+        background:
+          linear-gradient(rgba(22,25,29,.05) 1px,transparent 1px),
+          linear-gradient(90deg,rgba(22,25,29,.05) 1px,transparent 1px);
+        background-size:36px 36px;
+        pointer-events:none;
+      }
+      .fab-head::after{
+        content:"";position:absolute;left:0;right:0;top:0;height:6px;
+        background:repeating-linear-gradient(90deg,var(--red) 0 54px,#ffffff 54px 68px,var(--ink) 68px 122px,#ffffff 122px 136px);
+        pointer-events:none;
+      }
+      .wafer{
+        position:absolute;border-radius:50%;pointer-events:none;
+        border:2px solid rgba(22,25,29,.10);
+        box-shadow:inset 0 0 0 14px rgba(22,25,29,.03),inset 0 0 0 30px rgba(22,25,29,.02);
+      }
+      .wafer.w1{ width:190px;height:190px;top:-64px;left:-58px; }
+      .wafer.w2{ width:130px;height:130px;bottom:-52px;right:-30px; }
+      .dot{
+        position:absolute;width:5px;height:5px;border-radius:50%;
+        background:var(--gold);opacity:.8;box-shadow:0 0 7px rgba(245,163,0,.8);
+        animation:floaty 5s ease-in-out infinite alternate;
+      }
+      @keyframes floaty{ from{ transform:translateY(0); } to{ transform:translateY(-14px); } }
+      .game-tag{
+        display:inline-block;position:relative;z-index:2;
+        background:#fff;color:var(--red-deep);
+        border:1.5px solid var(--red);
+        font-weight:800;font-size:.82rem;letter-spacing:.16em;
+        padding:5px 16px;border-radius:6px;
+        box-shadow:0 4px 14px rgba(227,6,19,.14);
+      }
+      .fab-head h1{
+        position:relative;z-index:2;margin:16px 0 8px;
+        font-size:clamp(2rem,8.6vw,3.1rem);font-weight:900;letter-spacing:.03em;line-height:1.2;
+      }
+      .fab-head h1 .accent{ color:var(--red); }
+      .fab-head p{ position:relative;z-index:2;margin:0 auto;max-width:38em;color:var(--muted);font-size:1rem; }
+      .fab-head p b{ color:var(--ink); }
+      .fab-strip{
+        position:relative;z-index:2;margin:20px auto 0;max-width:520px;
+        display:flex;justify-content:space-between;gap:8px;
+        font-family:ui-monospace,Menlo,Consolas,monospace;
+        font-size:.68rem;letter-spacing:.14em;color:#8a939c;
+      }
+      .fab-strip span::before{ content:"● ";color:var(--mint);font-size:.55rem;vertical-align:2px; }
+
+      /* ---------- layout ---------- */
+      main{ max-width:880px;margin:0 auto;padding:0 16px; }
+      section{ margin-top:34px; }
+      .sec-head{ display:flex;align-items:baseline;gap:12px;margin-bottom:14px; }
+      .sec-num{
+        font-size:1.55rem;font-weight:900;color:var(--red);line-height:1;
+        border-bottom:4px solid var(--gold);padding-bottom:2px;
+      }
+      .sec-head h2{ margin:0;font-size:1.32rem;font-weight:900; }
+      .sec-head .en{ color:var(--muted);font-size:.8rem;letter-spacing:.12em;font-weight:700; }
+
+      .card{
+        background:var(--card);border:1.5px solid var(--line);border-radius:18px;
+        box-shadow:var(--shadow);padding:20px;
+      }
+
+      /* ---------- how to play ---------- */
+      .rules{ display:grid;gap:12px; }
+      @media (min-width:640px){ .rules{ grid-template-columns:repeat(3,1fr); } }
+      .rule{ display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:14px;border:1px solid var(--line); }
+      .rule .n{
+        flex:0 0 auto;width:34px;height:34px;border-radius:9px;
+        background:linear-gradient(135deg,#2b3036,var(--ink));color:#fff;font-weight:900;font-size:1.05rem;
+        display:flex;align-items:center;justify-content:center;
+        box-shadow:0 4px 12px rgba(22,25,29,.3);
+        font-family:ui-monospace,Menlo,Consolas,monospace;
+      }
+      .rule p{ margin:0;font-size:.95rem; }
+      .rule p b{ color:var(--red-deep); }
+      @media (prefers-color-scheme: dark){ .rule p b{ color:#ff8a94; } }
+
+      .guide{ display:grid;gap:12px;margin-top:14px; }
+      @media (min-width:640px){ .guide{ grid-template-columns:repeat(3,1fr); } }
+      .guide figure{ margin:0;border-radius:14px;padding:12px;border:1.5px solid var(--line);background:var(--card); }
+      .guide .thumbs{ display:flex;gap:8px; }
+      .guide .thumbs img{ width:calc(50% - 4px);aspect-ratio:1;object-fit:cover;border-radius:10px; }
+      .guide figcaption{ margin-top:10px;font-size:.92rem; }
+      .chip{
+        display:inline-block;font-weight:900;font-size:.8rem;color:#fff;
+        padding:2px 12px;border-radius:999px;margin-bottom:4px;
+      }
+      .chip.bad{ background:var(--red); }
+      .chip.good{ background:var(--mint); }
+      .guide figcaption p{ margin:2px 0 0;color:var(--muted);font-size:.86rem; }
+
+      /* ---------- HUD ---------- */
+      .hud{ display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:12px; }
+      .hud .box{
+        background:var(--hud-bg);color:var(--hud-ink);
+        border:1.5px solid var(--line);border-radius:14px;
+        padding:8px 14px;min-height:56px;display:flex;flex-direction:column;justify-content:center;
+        box-shadow:0 6px 16px rgba(22,25,29,.08);
+      }
+      .hud .lab{ font-size:.7rem;font-weight:800;letter-spacing:.16em;color:var(--hud-lab); }
+      .hud .val{
+        font-size:1.35rem;font-weight:900;line-height:1.15;
+        font-variant-numeric:tabular-nums;
+        font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+      }
+      .hud .val.red{ color:var(--red);animation:urgent .5s ease-in-out infinite alternate; }
+      @keyframes urgent{ from{ transform:scale(1); } to{ transform:scale(1.07); } }
+      .hud .val.hot{ color:var(--gold-deep);animation:hotpulse .5s ease-in-out infinite alternate; }
+      @keyframes hotpulse{ from{ transform:scale(1); } to{ transform:scale(1.13); } }
+      .hud .timebox{ flex:1 1 180px; }
+      .timebar{ position:relative;height:12px;background:var(--soft);border:1px solid var(--line);border-radius:999px;margin-top:6px;overflow:visible; }
+      .timebar .fill{
+        position:absolute;inset:0 auto 0 0;width:100%;border-radius:999px;
+        background:linear-gradient(90deg,var(--gold),#ffc94d);
+        box-shadow:0 0 10px rgba(245,163,0,.55);
+        transition:width .2s linear;
+      }
+      .timebar .fill.low{ background:linear-gradient(90deg,var(--red),#ff7a45);box-shadow:0 0 12px rgba(227,6,19,.6); }
+      .timebar .marker{
+        position:absolute;top:50%;width:16px;height:16px;transform:translate(-50%,-50%) rotate(45deg);
+        background:var(--red);border:2px solid #fff;border-radius:3px;
+        box-shadow:0 0 8px rgba(227,6,19,.6);
+      }
+      .hud .counts{ flex-direction:row;gap:14px;align-items:center; }
+      .counts span{ font-size:.86rem;font-weight:800;white-space:nowrap;color:var(--muted); }
+      .counts b{ font-size:1.08rem;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--hud-ink); }
+      .counts .ok b{ color:var(--red); }
+      .counts .miss b{ color:var(--red-deep); }
+      .counts .wrong b{ color:var(--gold-deep); }
+      #pauseBtn,#sndBtn{
+        border:1.5px solid var(--line);background:var(--hud-bg);color:var(--hud-ink);
+        border-radius:14px;font-weight:900;font-size:.95rem;padding:8px 16px;min-height:56px;
+        box-shadow:0 6px 16px rgba(22,25,29,.08);
+      }
+      #pauseBtn:disabled{ opacity:.4;cursor:default; }
+
+      /* ---------- stage : white cleanroom, standing side view ---------- */
+      .stage{
+        position:relative;border-radius:20px;overflow:hidden;
+        background:linear-gradient(180deg,#fbfcfd 0%,#eef0f2 55%,#e2e6ea 100%);
+        border:1.5px solid #c9ced4;
+        box-shadow:0 18px 44px rgba(22,25,29,.16),inset 0 0 0 1px #fff;
+        height:clamp(400px,96vw,480px);
+        touch-action:manipulation;user-select:none;-webkit-user-select:none;
+        --isz:clamp(118px,30vw,168px);
+      }
+
+      /* ----- 3D room (CSS perspective scene) ----- */
+      .scene{ position:absolute;inset:0;z-index:0;perspective:880px;perspective-origin:50% 40%;overflow:hidden;pointer-events:none; }
+      .room{ position:absolute;inset:0;transform-style:preserve-3d; }
+      .wall-back{
+        position:absolute;left:-14%;right:-14%;top:-10%;height:118%;
+        transform:translateZ(-320px);
+        background:
+          linear-gradient(90deg,transparent 0 31.8%,rgba(22,25,29,.10) 31.8% 32.1%,transparent 32.1% 65.8%,rgba(22,25,29,.10) 65.8% 66.1%,transparent 66.1%),
+          linear-gradient(rgba(22,25,29,.08) 1px,transparent 1px),
+          linear-gradient(180deg,#ffffff 0%,#eef1f3 58%,#dde2e7 100%);
+        background-size:auto,100% 118px,auto;
+      }
+      .wall-back .win{
+        position:absolute;top:16%;width:24%;height:34%;border-radius:6px;
+        background:linear-gradient(160deg,#dfe5ea,#c3ccd4 60%,#aeb8c1);
+        border:3px solid #f4f6f8;
+        box-shadow:inset 0 0 0 2px rgba(22,25,29,.14),inset 0 -26px 30px rgba(22,25,29,.16),0 4px 14px rgba(22,25,29,.10);
+        overflow:hidden;
+      }
+      .wall-back .win::before{
+        content:"";position:absolute;left:8%;right:8%;bottom:0;height:46%;
+        background:
+          linear-gradient(90deg,#9aa4ae 0 16%,transparent 16% 24%,#8b95a0 24% 44%,transparent 44% 54%,#9aa4ae 54% 76%,transparent 76%),
+          linear-gradient(180deg,transparent 62%,rgba(22,25,29,.22) 62%);
+      }
+      .wall-back .win::after{
+        content:"";position:absolute;inset:0;
+        background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 46%,transparent 62%);
+      }
+      .wall-back .win.wa{ left:5%; } .wall-back .win.wb{ left:38%; } .wall-back .win.wc{ left:71%; }
+      .wall-back .sign{
+        position:absolute;top:6.5%;left:50%;transform:translateX(-50%);
+        font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;
+        font-size:.72rem;letter-spacing:.34em;color:#7d868f;white-space:nowrap;
+      }
+      .wall-back .sign b{ color:var(--red); }
+      .ceil3d{
+        position:absolute;left:-34%;right:-34%;top:-52%;height:76%;
+        transform:rotateX(74deg);transform-origin:50% 100%;
+        background:
+          repeating-linear-gradient(90deg,transparent 0 118px,rgba(22,25,29,.13) 118px 121px),
+          repeating-linear-gradient(0deg,#ffffff 0 52px,#ccd2d9 52px 56px,#e8ecef 56px 108px,#ccd2d9 108px 112px);
+        box-shadow:inset 0 -60px 90px rgba(255,255,255,.9);
+      }
+      .floor3d{
+        position:absolute;left:-34%;right:-34%;bottom:-50%;height:72%;
+        transform:rotateX(66deg);transform-origin:50% 0;
+        background:
+          repeating-linear-gradient(90deg,transparent 0 118px,rgba(22,25,29,.10) 118px 120px),
+          repeating-linear-gradient(0deg,transparent 0 62px,rgba(22,25,29,.09) 62px 64px),
+          linear-gradient(180deg,#d6dbe0,#f4f6f8 70%);
+      }
+      .wall-side{ position:absolute;top:-8%;height:116%;width:36%; }
+      .wall-side.sl{ left:-24%;transform:rotateY(58deg);transform-origin:100% 50%;
+        background:linear-gradient(90deg,#e8ecef,#f7f9fa);box-shadow:inset -30px 0 44px rgba(22,25,29,.07); }
+      .wall-side.sr{ right:-24%;transform:rotateY(-58deg);transform-origin:0 50%;
+        background:linear-gradient(270deg,#e8ecef,#f7f9fa);box-shadow:inset 30px 0 44px rgba(22,25,29,.07); }
+      .sweep{
+        position:absolute;top:0;bottom:0;left:-90px;width:80px;z-index:1;pointer-events:none;opacity:0;
+        background:linear-gradient(90deg,transparent,rgba(255,255,255,.55) 50%,transparent);
+        mix-blend-mode:screen;
+      }
+      .stage.playing .sweep{ opacity:1;animation:sweepx 4.6s ease-in-out infinite alternate; }
+      @keyframes sweepx{ from{ left:-90px; } to{ left:calc(100% + 10px); } }
+      .dust{ position:absolute;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 0 6px rgba(160,170,180,.8);pointer-events:none;z-index:1; }
+      .stage.playing .dust{ animation:dustfloat 7s ease-in-out infinite alternate; }
+      @keyframes dustfloat{ from{ transform:translate(0,0); } to{ transform:translate(14px,-20px); } }
+      .glass{
+        position:absolute;inset:0;z-index:4;pointer-events:none;
+        background:linear-gradient(112deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.05) 26%,transparent 44%);
+      }
+
+      /* ----- belts : side view, two depths ----- */
+      .belt{ position:absolute;left:0;right:0;pointer-events:none; }
+      .belt .band{
+        position:absolute;left:0;right:0;top:0;
+        background:
+          repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 3px,transparent 3px 46px),
+          linear-gradient(180deg,#fdfdfe,#c7ccd2 30%,#9aa1a9 78%,#7e868f);
+        border-top:2px solid #fff;
+        box-shadow:0 2px 5px rgba(22,25,29,.22),inset 0 -3px 6px rgba(22,25,29,.18);
+      }
+      .stage.playing .belt .band{ animation:beltmove .4s linear infinite; }
+      @keyframes beltmove{ from{ background-position:0 0,0 0; } to{ background-position:-46px 0,0 0; } }
+      .belt .frame{
+        position:absolute;left:0;right:0;
+        background:linear-gradient(180deg,#e8ebee,#c3c9cf 55%,#a7aeb6);
+        border-top:1px solid rgba(22,25,29,.18);
+        box-shadow:0 10px 18px rgba(22,25,29,.18),inset 0 1px 0 #fff;
+      }
+      .belt .frame::before{
+        content:"";position:absolute;left:0;right:0;top:5px;height:7px;
+        background:repeating-linear-gradient(90deg,var(--red) 0 26px,transparent 26px 52px);
+        opacity:.55;
+      }
+      .belt .rollers{
+        position:absolute;left:6px;right:6px;
+        background:radial-gradient(circle at 11px 50%,#f7f9fa 0 4px,#8f979f 5px 8px,#5f676f 9px 10px,transparent 11px);
+        background-size:44px 100%;background-repeat:repeat-x;
+      }
+      .stage.playing .belt .rollers{ animation:rollspin .4s linear infinite; }
+      @keyframes rollspin{ from{ background-position:0 0; } to{ background-position:-44px 0; } }
+      .belt-far{ bottom:138px;height:64px;z-index:1;filter:brightness(.965); }
+      .belt-far .band{ height:20px; }
+      .belt-far .frame{ top:20px;height:26px; }
+      .belt-far .rollers{ top:46px;height:16px; }
+      .belt-near{ bottom:34px;height:96px;z-index:3; }
+      .belt-near .band{ height:30px; }
+      .belt-near .frame{ top:30px;height:40px; }
+      .belt-near .rollers{ top:70px;height:22px; }
+      .belt-shadow{ position:absolute;left:0;right:0;bottom:12px;height:16px;background:rgba(22,25,29,.20);filter:blur(8px);z-index:0; }
+
+      /* ----- entry arch & exit tunnel ----- */
+      .arch{
+        position:absolute;bottom:34px;z-index:5;pointer-events:none;
+        width:64px;height:252px;
+      }
+      .arch .post{ position:absolute;bottom:0;width:13px;height:100%;background:linear-gradient(90deg,#c9ced4,#f4f6f8 55%,#a7aeb6);box-shadow:0 2px 6px rgba(22,25,29,.25); }
+      .arch .post.l{ left:0; } .arch .post.r{ right:0; }
+      .arch .beam-top{
+        position:absolute;top:0;left:0;right:0;height:30px;border-radius:5px;
+        background:linear-gradient(180deg,#ffffff,#ccd1d7);
+        box-shadow:0 3px 8px rgba(22,25,29,.22),inset 0 1px 0 #fff;
+        display:flex;align-items:center;justify-content:center;
+        font-size:.68rem;font-weight:900;letter-spacing:.18em;color:#4a525a;
+      }
+      .arch-in{ left:0; }
+      .tunnel{ position:absolute;right:0;bottom:34px;z-index:5;width:86px;height:252px;pointer-events:none; }
+      .tunnel .mouth{
+        position:absolute;inset:30px 0 0 10px;
+        background:linear-gradient(180deg,#3a4046,#22262a 70%);
+        border-radius:10px 0 0 0;
+        box-shadow:inset 0 0 34px rgba(0,0,0,.75),inset 8px 0 18px rgba(0,0,0,.6);
+      }
+      .tunnel .mouth::after{
+        content:"";position:absolute;inset:0;
+        background:repeating-linear-gradient(180deg,rgba(255,255,255,.13) 0 3px,transparent 3px 26px);
+      }
+      .tunnel .beam-top{
+        position:absolute;top:0;left:0;right:0;height:30px;border-radius:5px 0 0 5px;
+        background:linear-gradient(180deg,#ffffff,#ccd1d7);
+        box-shadow:0 3px 8px rgba(22,25,29,.22),inset 0 1px 0 #fff;
+        display:flex;align-items:center;justify-content:center;gap:5px;
+        font-size:.7rem;font-weight:900;letter-spacing:.14em;color:var(--mint);
+      }
+      .tunnel .beam-top::before{ content:"●";font-size:.55rem;color:var(--mint); }
+      .tunnel.alarm .mouth{ box-shadow:inset 0 0 34px rgba(227,6,19,.85),inset 8px 0 18px rgba(0,0,0,.6); }
+      .tunnel.alarm .beam-top{ color:var(--red); }
+      .tunnel.alarm .beam-top::before{ color:var(--red); }
+
+      /* ----- NG bin hopper (top-left) ----- */
+      .bin{
+        position:absolute;top:44px;left:12px;z-index:6;pointer-events:none;
+        width:104px;text-align:center;
+      }
+      .bin .mouth{
+        height:16px;border-radius:6px;
+        background:linear-gradient(180deg,#ff4757,var(--red) 60%,var(--red-deep));
+        box-shadow:0 3px 8px rgba(227,6,19,.35),inset 0 2px 3px rgba(255,255,255,.5);
+      }
+      .bin .body{
+        margin:0 9px;height:58px;
+        background:linear-gradient(180deg,#f4f6f8,#d3d8de);
+        clip-path:polygon(0 0,100% 0,84% 100%,16% 100%);
+        box-shadow:inset 0 -12px 18px rgba(22,25,29,.14);
+        display:flex;align-items:flex-start;justify-content:center;padding-top:7px;
+        font-size:.72rem;font-weight:900;letter-spacing:.1em;color:var(--red-deep);
+      }
+      .bin .count{
+        display:inline-block;margin-top:4px;background:var(--ink);color:#fff;
+        font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:.78rem;
+        padding:1px 10px;border-radius:999px;
+      }
+      .bin.pulse .body{ animation:binpulse .45s ease-out; }
+      @keyframes binpulse{ 0%{ transform:scale(1); } 35%{ transform:scale(1.1); } 100%{ transform:scale(1); } }
+
+      /* ----- tower light ----- */
+      .tower{ position:absolute;top:44px;right:14px;z-index:6;pointer-events:none;text-align:center; }
+      .tower .pole{ width:5px;height:14px;background:#9aa1a9;margin:0 auto; }
+      .tower .lamp{
+        width:21px;height:15px;margin:0 auto;border-radius:4px;
+        border:1.5px solid rgba(22,25,29,.35);background:#d8dde2;
+      }
+      .tower .lamp.r{ border-radius:7px 7px 4px 4px; }
+      .tower .lamp.g{ border-radius:4px 4px 7px 7px; }
+      .tower.on-run .lamp.g{ background:#2fe08c;box-shadow:0 0 14px rgba(30,220,130,.85); }
+      .tower.on-warn .lamp.a{ background:var(--gold);box-shadow:0 0 14px rgba(245,163,0,.9); }
+      .tower.on-alarm .lamp.r{ background:#ff2d3f;box-shadow:0 0 16px rgba(255,45,63,.95); }
+
+      /* ----- gantry robot arm ----- */
+      .arm{ position:absolute;inset:0;z-index:7;pointer-events:none; }
+      .rail{
+        position:absolute;top:12px;left:12px;right:12px;height:17px;border-radius:9px;
+        background:linear-gradient(180deg,#ffffff,#ccd1d7 55%,#9fa7af);
+        box-shadow:0 4px 10px rgba(22,25,29,.28),inset 0 1px 0 #fff,inset 0 -2px 4px rgba(22,25,29,.18);
+      }
+      .rail::before{
+        content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;transform:translateY(-50%);
+        background:repeating-linear-gradient(90deg,rgba(22,25,29,.35) 0 10px,transparent 10px 20px);border-radius:2px;
+      }
+      .rail::after{
+        content:"";position:absolute;left:0;right:0;bottom:-9px;height:6px;
+        background:repeating-linear-gradient(90deg,rgba(22,25,29,.16) 0 14px,transparent 14px 28px);
+      }
+      .carriage{ position:absolute;top:0;left:0;width:96px;will-change:transform; }
+      .carriage .wheel{
+        position:absolute;top:15px;width:15px;height:15px;border-radius:50%;
+        background:radial-gradient(circle at 38% 35%,#f7f9fa,#8f979f 62%,#4c545c);
+        box-shadow:0 1px 3px rgba(22,25,29,.4);
+      }
+      .carriage .wheel.wl{ left:13px; } .carriage .wheel.wr{ right:13px; }
+      .carriage .motor{
+        position:relative;margin:26px auto 0;width:40px;height:17px;border-radius:6px 6px 3px 3px;
+        background:linear-gradient(180deg,#3a4046,#22262a);
+        box-shadow:inset 0 2px 3px rgba(255,255,255,.25),0 2px 4px rgba(22,25,29,.3);
+      }
+      .carriage .motor::after{
+        content:"";position:absolute;left:5px;right:5px;top:4px;height:3px;border-radius:2px;
+        background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px);
+      }
+      .car-body{
+        position:relative;margin:0 auto;width:88px;height:50px;border-radius:11px;
+        background:linear-gradient(180deg,#ffffff 0%,#e3e7eb 55%,#bcc2ca 100%);
+        border:1.5px solid #98a0a9;
+        box-shadow:0 8px 18px rgba(22,25,29,.30),inset 0 1px 0 #fff,inset 0 -8px 14px rgba(22,25,29,.10);
+      }
+      .car-body::before{
+        content:"";position:absolute;left:0;right:0;top:9px;height:8px;
+        background:linear-gradient(90deg,var(--red),#ff4757);
+        box-shadow:0 1px 3px rgba(227,6,19,.4);
+      }
+      .car-body::after{
+        content:"ARM-01";position:absolute;left:0;right:0;bottom:5px;text-align:center;
+        font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.56rem;font-weight:700;letter-spacing:.22em;color:#79828c;
+      }
+      .car-led{
+        position:absolute;top:24px;left:50%;transform:translateX(-50%);
+        width:9px;height:9px;border-radius:50%;
+        background:#2fe08c;box-shadow:0 0 9px rgba(30,220,130,.95);
+      }
+      .car-led.busy{ background:var(--gold);box-shadow:0 0 9px rgba(245,163,0,.95); }
+      .car-led.hold{ background:#ff2d3f;box-shadow:0 0 10px rgba(255,45,63,.95); }
+      .mast{
+        position:relative;margin:-2px auto 0;width:32px;height:16px;
+        background:linear-gradient(90deg,#aeb5bd,#f7f9fa 42%,#eef1f3 58%,#98a0a9);
+        box-shadow:inset 0 0 0 1.5px rgba(22,25,29,.16),0 4px 8px rgba(22,25,29,.18);
+        border-radius:0 0 4px 4px;
+      }
+      .mast::before{
+        content:"";position:absolute;left:50%;top:0;bottom:14px;width:12px;transform:translateX(-50%);
+        background:linear-gradient(90deg,#8f979f,#dfe3e8 50%,#79828c);
+        border-radius:0 0 3px 3px;
+      }
+      .mast .hazard{
+        position:absolute;left:-3px;right:-3px;bottom:0;height:13px;border-radius:3px;
+        background:repeating-linear-gradient(45deg,var(--gold) 0 8px,#22262a 8px 16px);
+        box-shadow:0 2px 5px rgba(22,25,29,.3),inset 0 0 0 1.5px rgba(22,25,29,.35);
+      }
+      .wrist{
+        position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);
+        width:60px;height:22px;
+      }
+      .wrist .joint{
+        position:absolute;left:50%;top:-7px;transform:translateX(-50%);
+        width:24px;height:15px;border-radius:6px;
+        background:radial-gradient(circle at 40% 32%,#f7f9fa,#9aa1a9 65%,#5f676f);
+        box-shadow:0 2px 5px rgba(22,25,29,.35),inset 0 0 0 1.5px rgba(22,25,29,.2);
+      }
+      .wrist .palm{
+        position:absolute;left:0;right:0;top:6px;height:13px;border-radius:6px;
+        background:linear-gradient(180deg,#4a5158,#26292e);
+        box-shadow:0 3px 7px rgba(22,25,29,.4),inset 0 1px 2px rgba(255,255,255,.3);
+      }
+      .wrist .palm::after{
+        content:"";position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);
+        width:8px;height:8px;border-radius:50%;
+        background:#2fe08c;box-shadow:0 0 8px rgba(30,220,130,.9);
+      }
+      .finger{
+        position:absolute;top:15px;width:13px;height:46px;
+        transform-origin:50% 5px;will-change:transform;
+      }
+      .finger .seg{
+        position:absolute;left:0;top:0;width:13px;height:32px;border-radius:5px 5px 3px 3px;
+        background:linear-gradient(90deg,#8f979f,#eef1f3 45%,#79828c);
+        box-shadow:inset 0 0 0 1.5px rgba(22,25,29,.22),0 2px 4px rgba(22,25,29,.25);
+      }
+      .finger .tip{
+        position:absolute;left:1px;top:27px;width:11px;height:24px;border-radius:3px 3px 6px 6px;
+        transform-origin:50% 3px;
+        background:linear-gradient(90deg,#5f676f,#c9ced4 45%,#454d54);
+        box-shadow:inset 0 0 0 1.5px rgba(22,25,29,.25);
+      }
+      .finger .tip::after{
+        content:"";position:absolute;left:2px;right:2px;bottom:2px;height:9px;border-radius:3px;
+        background:var(--red);opacity:.85;
+      }
+      .finger.fl{ left:1px; } .finger.fr{ right:1px; }
+      .arm-beam{
+        position:absolute;z-index:6;width:34px;pointer-events:none;opacity:0;
+        transform:translateX(-50%);
+        background:linear-gradient(180deg,rgba(245,163,0,.5),rgba(245,163,0,.06));
+        clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);
+        transition:opacity .15s;
+      }
+      .arm-beam.on{ opacity:1; }
+
+      /* ----- items ----- */
+      .item{
+        position:absolute;top:0;left:0;z-index:2;
+        width:var(--isz);height:var(--isz);padding:0;border:none;background:transparent;
+        will-change:transform;
+      }
+      .item.far{ z-index:2;width:calc(var(--isz) * .78);height:calc(var(--isz) * .78); }
+      .item.near{ z-index:4; }
+      .item.held{ z-index:5; }
+      .item.held .shadow{ display:none; }
+      .item .ph{
+        position:relative;width:100%;height:100%;border-radius:16px;overflow:hidden;
+        border:3px solid #ffffff;
+        box-shadow:0 12px 24px rgba(22,25,29,.32),0 0 0 1.5px rgba(22,25,29,.22),0 0 20px rgba(255,255,255,.55);
+        background:#dfe3e8;
+      }
+      .item .ph::after{
+        content:"";position:absolute;inset:0;pointer-events:none;
+        background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.4) 48%,transparent 64%);
+        transform:translateX(-130%);
+      }
+      .stage.playing .item .ph::after{ animation:sheen 2.4s ease-in-out infinite; }
+      @keyframes sheen{ 0%,52%{ transform:translateX(-130%); } 88%,100%{ transform:translateX(130%); } }
+      .item img{ width:100%;height:100%;object-fit:cover;pointer-events:none; }
+      .item:focus-visible{ outline:3px solid var(--gold);outline-offset:2px;border-radius:16px; }
+      .item .shadow{
+        position:absolute;left:8%;right:8%;bottom:-11px;height:12px;border-radius:50%;
+        background:rgba(22,25,29,.30);filter:blur(5px);pointer-events:none;
+      }
+      .lockbox{
+        position:absolute;z-index:5;pointer-events:none;
+        border:2.5px dashed var(--gold);border-radius:14px;
+        box-shadow:0 0 0 3px rgba(255,255,255,.65),0 0 18px rgba(245,163,0,.65),inset 0 0 14px rgba(245,163,0,.25);
+        animation:lockpulse .4s ease-in-out infinite alternate;
+      }
+      .lockbox::before{
+        content:"LOCK";position:absolute;top:-21px;left:50%;transform:translateX(-50%);
+        background:var(--gold);color:#22262a;font-family:ui-monospace,Menlo,Consolas,monospace;
+        font-size:.6rem;font-weight:700;letter-spacing:.2em;padding:1px 8px;border-radius:4px;
+      }
+      @keyframes lockpulse{ from{ transform:scale(1); } to{ transform:scale(1.035); } }
+
+      /* ----- fx ----- */
+      .flashfx{ position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0; }
+      .pop{
+        position:absolute;z-index:8;pointer-events:none;
+        font-weight:900;font-size:1.3rem;color:var(--red);
+        text-shadow:0 1px 0 #fff,0 0 3px #fff,0 0 16px rgba(255,255,255,.9);
+        animation:popup .9s ease-out forwards;white-space:nowrap;
+      }
+      .pop.bad{ color:#c2001f; }
+      .pop.gold{ color:var(--gold-deep); }
+      .pop.mint{ color:#0a8a64; }
+      @keyframes popup{ 0%{ opacity:0;transform:translate(-50%,0) scale(.6); } 16%{ opacity:1;transform:translate(-50%,-16px) scale(1.3); } 100%{ opacity:0;transform:translate(-50%,-64px) scale(1.02); } }
+      .spark{
+        position:absolute;z-index:8;pointer-events:none;width:13px;height:13px;
+        border-radius:80% 4px 80% 4px;background:var(--gold);
+        box-shadow:0 0 9px rgba(245,163,0,.85);
+        animation:sparkfly .68s ease-out forwards;
+      }
+      .spark.star{ border-radius:50%;background:var(--red);width:9px;height:9px;box-shadow:0 0 9px rgba(227,6,19,.85); }
+      .spark.bolt{ border-radius:2px;background:#22262a;width:5px;height:16px;box-shadow:0 0 8px rgba(22,25,29,.6); }
+      @keyframes sparkfly{ to{ transform:translate(var(--dx),var(--dy)) rotate(240deg) scale(.35);opacity:0; } }
+      .ringfx{
+        position:absolute;z-index:8;pointer-events:none;width:18px;height:18px;border-radius:50%;
+        border:4px solid var(--gold);box-shadow:0 0 16px rgba(245,163,0,.7),inset 0 0 10px rgba(245,163,0,.45);
+        transform:translate(-50%,-50%);
+        animation:ringx .55s ease-out forwards;
+      }
+      .ringfx.red{ border-color:#ff2d3f;box-shadow:0 0 16px rgba(255,45,63,.75),inset 0 0 10px rgba(255,45,63,.45); }
+      .ringfx.mint{ border-color:#2fe08c;box-shadow:0 0 16px rgba(30,220,130,.7),inset 0 0 10px rgba(30,220,130,.45); }
+      @keyframes ringx{ from{ transform:translate(-50%,-50%) scale(.5);opacity:1; } to{ transform:translate(-50%,-50%) scale(7);opacity:0; } }
+      .confetti{
+        position:absolute;top:-16px;z-index:8;pointer-events:none;width:11px;height:15px;border-radius:3px;
+        box-shadow:0 0 0 1px rgba(22,25,29,.15);
+        animation:confall 1.5s ease-in forwards;
+      }
+      @keyframes confall{ to{ transform:translateY(500px) rotate(560deg);opacity:0; } }
+      .combo-banner{
+        position:absolute;left:50%;top:32%;z-index:8;pointer-events:none;
+        transform:translate(-50%,-50%);
+        font-family:ui-monospace,Menlo,Consolas,monospace;
+        font-size:clamp(1.7rem,7.4vw,2.6rem);font-weight:900;letter-spacing:.04em;color:var(--gold-deep);
+        text-shadow:0 2px 0 #fff,0 0 4px #fff,0 0 26px rgba(245,163,0,.75);white-space:nowrap;
+      }
+      .combo-banner[hidden]{ display:none; }
+
+      /* ---------- overlays ---------- */
+      .overlay{
+        position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:12px;text-align:center;padding:18px;
+        background:rgba(255,255,255,.84);backdrop-filter:blur(4px);color:var(--ink);
+      }
+      @media (prefers-color-scheme: dark){ .overlay{ background:rgba(244,246,248,.9); } }
+      .overlay[hidden]{ display:none; }
+      .overlay h3{ margin:0;font-size:1.5rem;font-weight:900; }
+      .overlay p{ margin:0;color:#5c6670;font-size:.95rem;max-width:30em; }
+      .big-btn{
+        border:none;border-radius:999px;min-height:56px;padding:13px 38px;
+        background:linear-gradient(135deg,#ff4757,var(--red) 55%,var(--red-deep));
+        color:#fff;font-size:1.14rem;font-weight:900;letter-spacing:.04em;
+        box-shadow:0 10px 26px rgba(227,6,19,.4),0 0 22px rgba(227,6,19,.22);
+        transition:transform .12s;
+      }
+      .big-btn:active{ transform:scale(.96); }
+      .ghost-btn{
+        border:2px solid var(--ink);background:transparent;color:var(--ink);
+        border-radius:999px;min-height:48px;padding:9px 26px;font-weight:900;font-size:1rem;
+      }
+      .count-num{
+        font-size:6.4rem;font-weight:900;color:var(--red);line-height:1;
+        font-family:ui-monospace,Menlo,Consolas,monospace;
+        text-shadow:0 3px 0 #fff,0 0 34px rgba(227,6,19,.4);
+      }
+      .rank{
+        font-size:1.5rem;font-weight:900;color:var(--red);
+        border:3px solid var(--red);border-radius:14px;padding:6px 22px;
+        transform:rotate(-3deg);background:#fff;
+        box-shadow:0 8px 22px rgba(227,6,19,.22);
+      }
+      .stats{ display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:.95rem;font-weight:700; }
+      .stats b{ font-size:1.15rem; }
+      .row{ display:flex;gap:10px;flex-wrap:wrap;justify-content:center; }
+      .result{ margin-top:14px;text-align:center; }
+      .result h3{ margin:0 0 10px;font-size:1.2rem;font-weight:900; }
+      .result p{ color:var(--muted);font-size:.94rem;max-width:32em;margin:12px auto 16px; }
+
+      /* ---------- knowledge ---------- */
+      .know{ display:grid;gap:12px; }
+      @media (min-width:640px){ .know{ grid-template-columns:1fr 1fr; } }
+      .know .k{ border-radius:14px;padding:16px;border:1.5px solid var(--line);background:var(--card); }
+      .know .k h3{ margin:0 0 6px;font-size:1.05rem;font-weight:900; }
+      .know .k h3 .chip{ margin-right:8px; }
+      .know .k p{ margin:0;color:var(--muted);font-size:.93rem; }
+      .know .k p b{ color:var(--ink); }
+      .note{
+        margin-top:12px;border-radius:14px;padding:14px 16px;font-size:.93rem;
+        background:var(--soft);border:1px solid var(--line);
+      }
+      .note b{ color:var(--red-deep); }
+      @media (prefers-color-scheme: dark){ .note b{ color:#ff8a94; } }
+
+      /* ---------- credits / footer ---------- */
+      details.credits{ margin-top:34px; }
+      details.credits summary{
+        cursor:pointer;font-weight:900;padding:12px 4px;min-height:44px;
+        display:flex;align-items:center;
+      }
+      details.credits ul{ margin:4px 0 0;padding-left:1.2em;color:var(--muted);font-size:.82rem;columns:2;column-gap:26px; }
+      @media (max-width:560px){ details.credits ul{ columns:1; } }
+      details.credits a{ color:var(--red-deep); }
+      @media (prefers-color-scheme: dark){ details.credits a{ color:#ff8a94; } }
+      footer{ text-align:center;color:var(--muted);font-size:.82rem;margin:26px 0 8px; }
+
+      /* ---------- bottom nav ---------- */
+      .tabbar{
+        position:fixed;left:0;right:0;bottom:0;z-index:50;
+        background:var(--nav-bg);backdrop-filter:blur(10px);
+        border-top:1.5px solid var(--line);
+        display:flex;justify-content:space-around;
+        padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+      }
+      .tabbar .tab{
+        flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;
+        min-height:52px;justify-content:center;border:none;background:transparent;
+        color:var(--muted);font-size:.72rem;font-weight:800;border-radius:12px;padding:4px 0;
+      }
+      .tabbar .tab svg{ width:23px;height:23px; }
+      .tabbar .tab.on{ color:var(--red); }
+
+      @media (prefers-reduced-motion: reduce){
+        .dot,.stage.playing .belt .band,.stage.playing .belt .rollers,.stage.playing .sweep,.stage.playing .dust,.stage.playing .item .ph::after,.hud .val.hot,.hud .val.red,.lockbox{ animation:none !important; }
+        html{ scroll-behavior:auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="fab-head">
+      <div class="wafer w1" aria-hidden="true"></div>
+      <div class="wafer w2" aria-hidden="true"></div>
+      <span class="dot" style="left:16%;top:30px;"></span>
+      <span class="dot" style="left:38%;top:64px;animation-delay:1.2s;"></span>
+      <span class="dot" style="left:66%;top:24px;animation-delay:.6s;"></span>
+      <span class="dot" style="left:84%;top:74px;animation-delay:2s;"></span>
+      <span class="game-tag">遊戲二 HUMAN VS. AI</span>
+      <h1>Mode C <span class="accent">輸送帶品管</span></h1>
+      <p>你站在冰淇淋智慧工廠的檢驗艙前，就像站在半導體無塵室的產線前。輸送帶只有 <b>60 秒</b>，看到<b>融化</b>、<b>破裂</b>、<b>變形</b>、<b>裝太少</b>、<b>裝太多</b>的冰淇淋就點它，頭頂的<b>機械手臂</b>會立刻滑過來把它夾進回收桶，完好的就放它從右邊出貨口出貨。融化是高解析度真實照片，另外四種瑕疵的真實照片很難找，改用 AI 生成的擬真照片上場。判斷沒有 AI 代勞，你的工具就是品管員的眼睛。</p>
+      <div class="fab-strip" aria-hidden="true">
+        <span>CLASS 100 CLEANROOM</span>
+        <span>AOI LINE 02</span>
+        <span>ARM-01 ONLINE</span>
+      </div>
+    </header>
+
+    <main>
+      <section id="howto" aria-labelledby="howto-h">
+        <div class="sec-head">
+          <span class="sec-num">01</span>
+          <h2 id="howto-h">玩法說明</h2>
+          <span class="en">HOW TO PLAY</span>
+        </div>
+        <div class="card">
+          <div class="rules">
+            <div class="rule"><span class="n">1</span><p><b>點掉瑕疵品。</b>融化、破裂、變形、裝太少、裝太多的冰淇淋經過時點它一下，機械手臂會滑過來把它夾進回收桶，一支 +100 分。</p></div>
+            <div class="rule"><span class="n">2</span><p><b>良品放行。</b>完好的冰淇淋不要碰，讓它自己走進右邊出貨口，一支 +20 分。</p></div>
+            <div class="rule"><span class="n">3</span><p><b>小心扣分。</b>點錯良品 −30 分，瑕疵品溜出貨 −50 分，還會中斷連擊。連擊越高，攔下獎金越多。</p></div>
+          </div>
+          <div class="guide">
+            <figure>
+              <div class="thumbs">
+                <img src="assets/melting_h03.jpg" alt="融化變形的冰淇淋實例照片" loading="lazy" />
+                <img src="assets/melting_h13.jpg" alt="融化塌陷的冰淇淋實例照片" loading="lazy" />
+              </div>
+              <figcaption>
+                <span class="chip bad">瑕疵 · 融化</span>
+                <p>塌陷、變形、滴得到處都是，形狀已經守不住。</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <div class="thumbs">
+                <img src="assets/gen_broken_3.jpg" alt="破裂碎開的冰淇淋生成圖" loading="lazy" />
+                <img src="assets/gen_broken_2.jpg" alt="破裂斷成兩截的冰淇淋生成圖" loading="lazy" />
+              </div>
+              <figcaption>
+                <span class="chip bad">瑕疵 · 破裂</span>
+                <p>脆筒或本體破裂、掉落散開，完整性已經破壞。</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <div class="thumbs">
+                <img src="assets/gen_deformed_1.jpg" alt="冰淇淋球歪斜變形的生成圖" loading="lazy" />
+                <img src="assets/gen_deformed_2.jpg" alt="兩球歪斜疊放的冰淇淋生成圖" loading="lazy" />
+              </div>
+              <figcaption>
+                <span class="chip bad">瑕疵 · 變形</span>
+                <p>冰淇淋球歪斜、疊歪，整支重心偏一邊，形狀不對版。</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <div class="thumbs">
+                <img src="assets/gen_under_1.jpg" alt="份量太少沉在甜筒裡的冰淇淋生成圖" loading="lazy" />
+                <img src="assets/gen_under_3.jpg" alt="份量太少的霜淇淋生成圖" loading="lazy" />
+              </div>
+              <figcaption>
+                <span class="chip bad">瑕疵 · 裝太少</span>
+                <p>份量明顯縮水，冰淇淋沉在甜筒裡，離筒口還差一大截。</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <div class="thumbs">
+                <img src="assets/gen_over_2.jpg" alt="份量爆量疊太高的冰淇淋生成圖" loading="lazy" />
+                <img src="assets/gen_over_3.jpg" alt="三球疊高溢出的冰淇淋生成圖" loading="lazy" />
+              </div>
+              <figcaption>
+                <span class="chip bad">瑕疵 · 裝太多</span>
+                <p>份量爆量，疊高高還溢出甜筒，超出規格上限。</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <div class="thumbs">
+                <img src="assets/normal_03.jpg" alt="外觀完好的冰淇淋照片" loading="lazy" />
+                <img src="assets/softserve_07.jpg" alt="外觀完好的霜淇淋照片" loading="lazy" />
+              </div>
+              <figcaption>
+                <span class="chip good">良品 · 放行</span>
+                <p>形狀完整、表面乾淨的冰淇淋、霜淇淋、聖代和冰淇淋球，全部放行。</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="game" aria-labelledby="game-h">
+        <div class="sec-head">
+          <span class="sec-num">02</span>
+          <h2 id="game-h">輸送帶品管</h2>
+          <span class="en">QUALITY CONTROL</span>
+        </div>
+
+        <div class="hud" role="status" aria-label="遊戲狀態">
+          <div class="box timebox">
+            <span class="lab">剩餘時間 TIME</span>
+            <span class="val" id="timeVal">60 秒</span>
+            <div class="timebar" aria-hidden="true">
+              <div class="fill" id="timeFill"></div>
+              <span class="marker" id="timeFlower" style="left:100%;"></span>
+            </div>
+          </div>
+          <div class="box">
+            <span class="lab">分數 SCORE</span>
+            <span class="val" id="scoreVal">0</span>
+          </div>
+          <div class="box">
+            <span class="lab">連擊 COMBO</span>
+            <span class="val" id="comboVal">×0</span>
+          </div>
+          <div class="box counts">
+            <span class="ok">攔下 <b id="caughtVal">0</b></span>
+            <span class="miss">漏失 <b id="missedVal">0</b></span>
+            <span class="wrong">誤點 <b id="wrongVal">0</b></span>
+          </div>
+          <button id="pauseBtn" type="button" disabled>暫停</button>
+          <button id="sndBtn" type="button" aria-pressed="true">音效 開</button>
+        </div>
+
+        <div class="stage" id="stage" aria-label="輸送帶遊戲區">
+          <div class="scene" aria-hidden="true">
+            <div class="room">
+              <div class="wall-back">
+                <div class="sign">THU FOOD SCIENCE · <b>CLEANROOM</b> · LINE 02</div>
+                <div class="win wa"></div>
+                <div class="win wb"></div>
+                <div class="win wc"></div>
+              </div>
+              <div class="ceil3d"></div>
+              <div class="floor3d"></div>
+              <div class="wall-side sl"></div>
+              <div class="wall-side sr"></div>
+            </div>
+            <span class="dust" style="left:22%;top:30%;width:4px;height:4px;"></span>
+            <span class="dust" style="left:47%;top:20%;width:3px;height:3px;animation-delay:1.4s;"></span>
+            <span class="dust" style="left:63%;top:38%;width:4px;height:4px;animation-delay:2.6s;"></span>
+            <span class="dust" style="left:80%;top:24%;width:3px;height:3px;animation-delay:.8s;"></span>
+            <span class="dust" style="left:34%;top:48%;width:3px;height:3px;animation-delay:3.4s;"></span>
+          </div>
+          <div class="sweep" aria-hidden="true"></div>
+          <div class="belt-shadow" aria-hidden="true"></div>
+          <div class="belt belt-far" aria-hidden="true"><div class="band"></div><div class="frame"></div><div class="rollers"></div></div>
+          <div class="belt belt-near" aria-hidden="true"><div class="band"></div><div class="frame"></div><div class="rollers"></div></div>
+          <div class="arch arch-in" aria-hidden="true">
+            <span class="post l"></span><span class="post r"></span>
+            <span class="beam-top">進料 IN</span>
+          </div>
+          <div class="tunnel" id="exitZone" aria-hidden="true">
+            <div class="mouth"></div>
+            <span class="beam-top">出貨 OUT</span>
+          </div>
+          <div class="bin" id="binBox" aria-hidden="true">
+            <div class="mouth"></div>
+            <div class="body">NG 回收桶</div>
+            <span class="count" id="binVal">0</span>
+          </div>
+          <div class="tower" id="tower" aria-hidden="true">
+            <div class="lamp r"></div>
+            <div class="lamp a"></div>
+            <div class="lamp g"></div>
+            <div class="pole"></div>
+          </div>
+          <div class="arm" aria-hidden="true">
+            <div class="rail"></div>
+            <div class="arm-beam" id="armBeam"></div>
+            <div class="carriage" id="carriage">
+              <span class="wheel wl"></span><span class="wheel wr"></span>
+              <div class="motor"></div>
+              <div class="car-body"><span class="car-led" id="carLed"></span></div>
+              <div class="mast" id="mast">
+                <div class="hazard"></div>
+                <div class="wrist">
+                  <div class="joint"></div>
+                  <div class="palm"></div>
+                  <div class="finger fl" id="finL"><div class="seg"></div><div class="tip"></div></div>
+                  <div class="finger fr" id="finR"><div class="seg"></div><div class="tip"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="glass" aria-hidden="true"></div>
+          <div class="flashfx" id="flashFx" aria-hidden="true"></div>
+          <div class="combo-banner" id="comboBanner" hidden aria-hidden="true"></div>
+
+          <div class="overlay" id="startOverlay">
+            <h3>準備上工了嗎？</h3>
+            <p>你站在產線正前方，兩條輸送帶一前一後從左邊進料、往右邊出貨。機械手臂 ARM-01 已在頭頂待命，你點到哪一支瑕疵，它就滑過去夾走。先認清楚上面五種瑕疵長什麼樣子，然後按下開始，撐滿 60 秒。</p>
+            <button class="big-btn" id="startBtn" type="button">開始品管</button>
+          </div>
+
+          <div class="overlay" id="countOverlay" hidden>
+            <div class="count-num" id="countNum">3</div>
+          </div>
+
+          <div class="overlay" id="pauseOverlay" hidden>
+            <h3>休息一下</h3>
+            <p>輸送帶和機械手臂都暫停了，計時也停下來了。</p>
+            <button class="big-btn" id="resumeBtn" type="button">繼續品管</button>
+          </div>
+
+          <div class="overlay" id="endOverlay" hidden>
+            <span class="rank" id="rankVal">品管小達人</span>
+            <h3>60 秒下工！</h3>
+            <p>這一輪的成績單在輸送帶下面。</p>
+          </div>
+        </div>
+
+        <div class="card result" id="resultCard" hidden>
+          <h3>這一輪的成績單</h3>
+          <div class="stats">
+            <span>總分 <b id="endScore">0</b></span>
+            <span>攔下 <b id="endCaught">0</b></span>
+            <span>漏失 <b id="endMissed">0</b></span>
+            <span>誤點 <b id="endWrong">0</b></span>
+            <span>良品出貨 <b id="endShipped">0</b></span>
+            <span>最高連擊 <b id="endCombo">0</b></span>
+          </div>
+          <p id="endMsg"></p>
+          <div class="row">
+            <button class="big-btn" id="againBtn" type="button">再玩一次</button>
+            <button class="ghost-btn" id="reviewBtn" type="button">複習瑕疵長相</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="know" aria-labelledby="know-h">
+        <div class="sec-head">
+          <span class="sec-num">03</span>
+          <h2 id="know-h">品管小知識</h2>
+          <span class="en">FOOD SCIENCE</span>
+        </div>
+        <div class="know">
+          <div class="k">
+            <h3><span class="chip bad">融化</span>為什麼不能出貨</h3>
+            <p>冰淇淋融化通常代表<b>冷鏈溫度失控</b>，離開冷凍環境太久。融化不只是變醜，溫度上升會讓微生物更容易生長，融化後再凍回去還會形成粗大冰晶，吃起來沙沙的，口感整個壞掉。所以工廠從生產、倉儲到運送，溫度都要全程監控。</p>
+          </div>
+          <div class="k">
+            <h3><span class="chip bad">破裂</span>為什麼不能出貨</h3>
+            <p>脆筒或本體破裂，外觀先不合格，破口還可能讓灰塵和異物跑進去，受潮後脆筒也會變軟不脆。品管把破裂品挑出來，擋下的是<b>污染和客訴的風險</b>，不只是賣相。</p>
+          </div>
+          <div class="k">
+            <h3><span class="chip bad">變形</span>為什麼不能出貨</h3>
+            <p>冰淇淋球歪斜、疊歪，多半是運送途中<b>擠壓碰撞</b>，或保存溫度忽高忽低，表面先軟化再凍回去，形狀就垮了。變形先是賣相問題，也是在提醒你，這批貨的搬運和保存可能出了狀況。</p>
+          </div>
+          <div class="k">
+            <h3><span class="chip bad">裝太少</span>為什麼不能出貨</h3>
+            <p>充填量不足，內容量低於包裝標示，消費者買到的份量縮水，這在定量包裝的規定裡就是不合格。工廠靠<b>重量檢查</b>把關，少裝的直接剔除，充填機也要回頭校正。</p>
+          </div>
+          <div class="k">
+            <h3><span class="chip bad">裝太多</span>為什麼不能出貨</h3>
+            <p>裝太多一樣是規格失控。原料多給就是<b>成本流失</b>，疊太高還容易擠壓變形、封口不良。品管守的是一個規格範圍，太多太少都要攔，不是越多越好。</p>
+          </div>
+        </div>
+        <div class="note">
+          <b>跟 AI 比一比。</b>真正的智慧食品工廠，會在輸送帶上裝相機，用 AI 影像辨識自動挑出瑕疵品，再由機械手臂把瑕疵品夾下線，又快又不會累，這種自動光學檢測（AOI）正是借自半導體廠的產線。這一關先用你的眼睛當品管員、手臂當你的手，之後的 Mode A，你就要正面對決 AI 模型了。照片方面，融化已換成高解析度真實照片；破裂、變形、裝太少、裝太多的真實照片目前還很缺，這一關改用 AI 生成的擬真照片上場，只用在遊戲關卡，不放進真實照片驗證集。
+        </div>
+      </section>
+
+      <details class="credits" open>
+        <summary>照片來源與授權（真實照片為 CC 授權，僅供驗證與遊戲使用）</summary>
+        <ul>
+          <li>Enesse Bhé，<a href="https://www.flickr.com/photos/37288080@N07/3466338629" target="_blank" rel="noopener">Flickr</a>，CC BY-SA 2.0</li>
+          <li>philos from Athens，<a href="https://www.flickr.com/photos/62722383@N00/7583146886" target="_blank" rel="noopener">Flickr</a>，CC BY 2.0</li>
+          <li>infomatique，<a href="https://www.flickr.com/photos/80824546@N00/6977754833" target="_blank" rel="noopener">Flickr</a>，CC BY-SA 2.0</li>
+          <li>Barbara L. Hanson，<a href="https://www.flickr.com/photos/62943723@N00/4479045538" target="_blank" rel="noopener">Flickr</a>，CC BY 2.0</li>
+          <li>teakwood，<a href="https://www.flickr.com/photos/43563891@N00/8733519387" target="_blank" rel="noopener">Flickr</a>，CC BY-SA 2.0</li>
+          <li>Evan Kirby，<a href="https://commons.wikimedia.org/wiki/File:Melting_Ice_Cream_(Unsplash).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>，CC0</li>
+          <li>Shahen books，<a href="https://commons.wikimedia.org/wiki/File:Melting_ice_cream.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>，CC BY-SA 4.0</li>
+          <li>HTO，<a href="https://commons.wikimedia.org/wiki/File:Melting_ice_cream_on_a_bridge.JPG" target="_blank" rel="noopener">Wikimedia Commons</a>，Public Domain</li>
+          <li>Steve Snodgrass，<a href="https://www.flickr.com/photos/10710442@N08/8526286666" target="_blank" rel="noopener">Flickr</a>，CC BY 2.0</li>
+          <li>IrishFireside，<a href="https://www.flickr.com/photos/43762537@N00/2536021994" target="_blank" rel="noopener">Flickr</a>，CC BY 2.0</li>
+          <li>Tamorlan，<a href="https://commons.wikimedia.org/wiki/File:Fallen-ice_cream-cone.JPG" target="_blank" rel="noopener">Wikimedia Commons</a>，CC BY 3.0</li>
+          <li>Prayitno，<a href="https://www.flickr.com/photos/34128007@N04/6146358670" target="_blank" rel="noopener">Flickr</a>，CC BY 2.0</li>
+          <li>Wonderlane，<a href="https://www.flickr.com/photos/71401718@N00/4722618330" target="_blank" rel="noopener">Flickr</a>，CC BY 2.0</li>
+          <li>tilex，<a href="https://www.flickr.com/photos/52543494@N08/30003009444" target="_blank" rel="noopener">Flickr</a>，CC BY 2.0</li>
+          <li>BrokenSphere，<a href="https://commons.wikimedia.org/w/index.php?curid=10952534" target="_blank" rel="noopener">Wikimedia Commons</a>，CC BY-SA 3.0</li>
+          <li>EEPaul，<a href="https://www.flickr.com/photos/28477990@N03/6961372772" target="_blank" rel="noopener">Flickr</a>，CC BY 2.0</li>
+          <li>Andy Li，<a href="https://commons.wikimedia.org/wiki/File:2_ice_cream_cones_2025-05-02.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>，CC0</li>
+          <li>Andy Li，<a href="https://commons.wikimedia.org/wiki/File:Tahitian_vanilla_soft_serve_-_Flat_Iron_2026-02-24.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>，CC0</li>
+          <li>tara hunt，<a href="https://commons.wikimedia.org/wiki/File:Almond_and_Cherry_Soft_Serve_Ice_Cream_Cone_2011.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>，CC BY-SA 2.0</li>
+          <li>Kwekwe，<a href="https://commons.wikimedia.org/wiki/File:Black_sesame_soft_ice_cream.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>，CC BY-SA 3.0</li>
+          <li>TheCulinaryGeek，<a href="https://www.flickr.com/photos/72949902@N00/5076304681" target="_blank" rel="noopener">Flickr</a>，CC BY 2.0</li>
+          <li>docguy，<a href="https://www.flickr.com/photos/61012494@N00/6970361868" target="_blank" rel="noopener">Flickr</a>，CC BY 2.0</li>
+          <li>TheCulinaryGeek，<a href="https://commons.wikimedia.org/wiki/File:Ice_Cream_Sundae_(5076899064).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>，CC BY 2.0</li>
+          <li>St0rmz，<a href="https://www.flickr.com/photos/80742119@N00/1401832787" target="_blank" rel="noopener">Flickr</a>，CC BY-SA 2.0</li>
+          <li>yaybiscuits123，<a href="https://www.flickr.com/photos/33755808@N08/3583563867" target="_blank" rel="noopener">Flickr</a>，CC BY 2.0</li>
+          <li>jules:stonesoup，<a href="https://www.flickr.com/photos/58367355@N00/5245118331" target="_blank" rel="noopener">Flickr</a>，CC BY 2.0</li>
+          <li>WordPress Photos 投稿者，<a href="https://wordpress.org/photos/photo/1166a9f046/" target="_blank" rel="noopener">WordPress Photos</a>，CC0</li>
+          <li>WordPress Photos 投稿者，<a href="https://wordpress.org/photos/photo/6926a9332e/" target="_blank" rel="noopener">WordPress Photos</a>，CC0</li>
+          <li>WordPress Photos 投稿者，<a href="https://wordpress.org/photos/photo/4976a1d59b/" target="_blank" rel="noopener">WordPress Photos</a>，CC0</li>
+          <li>Rawpixel，<a href="https://www.rawpixel.com/image/5921383/photo-image-public-domain-summer-food" target="_blank" rel="noopener">Rawpixel</a>，CC0</li>
+          <li>Rawpixel，<a href="https://www.rawpixel.com/image/5921883/photo-image-public-domain-summer-food" target="_blank" rel="noopener">Rawpixel</a>，CC0</li>
+          <li>Rawpixel，<a href="https://www.rawpixel.com/image/5949681/free-public-domain-cc0-photo" target="_blank" rel="noopener">Rawpixel</a>，CC0</li>
+          <li>Famartin，<a href="https://commons.wikimedia.org/w/index.php?curid=119992901" target="_blank" rel="noopener">Wikimedia Commons</a>，CC BY-SA</li>
+          <li>破裂、變形、裝太少、裝太多部分照片：AI 生成擬真圖片（Gemini 生成），僅用於遊戲關卡，不屬於真實照片驗證集</li>
+        </ul>
+      </details>
+
+      <footer>東海大學食品科學系 THU FOODVERSE · 遊戲二 Human vs. AI</footer>
+    </main>
+
+    <nav class="tabbar" aria-label="主要導覽">
+      <button class="tab" type="button" data-go="top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>
+        首頁
+      </button>
+      <button class="tab on" type="button" data-go="game" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h4l2-6 3 12 2.5-6H21"/></svg>
+        玩科學
+      </button>
+      <button class="tab" type="button" data-go="know">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+        探索科系
+      </button>
+      <button class="tab" type="button" data-go="know">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5"/></svg>
+        未來職涯
+      </button>
+      <button class="tab" type="button" data-go="top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z"/></svg>
+        正式官網
+      </button>
+    </nav>
+
+    <script>
+    (function () {
+      "use strict";
+
+      var MELT = ["melting_h03","melting_h04","melting_h05","melting_h08","melting_h09","melting_h10","melting_h13","melting_h17"];
+      var BROKEN = ["broken_01","broken_02","broken_04","gen_broken_1","gen_broken_2","gen_broken_3"];
+      var DEFORM = ["gen_deformed_1","gen_deformed_2"];
+      var UNDER = ["gen_under_1","gen_under_2","gen_under_3"];
+      var OVER = ["gen_over_1","gen_over_2","gen_over_3"];
+      var LABEL = { melt: "融化", broken: "破裂", deform: "變形", under: "裝太少", over: "裝太多" };
+      var GOOD = ["normal_03","normal_05","normal_06","normal_07","normal_12","normal_15",
+                  "softserve_05","softserve_07","softserve_08",
+                  "sundae_01","sundae_03","sundae_05",
+                  "scoops_01","scoops_04","scoops_07"];
+      var DURATION = 60;
+      var RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      var stage = document.getElementById("stage");
+      var tunnel = document.getElementById("exitZone");
+      var tower = document.getElementById("tower");
+      var binBox = document.getElementById("binBox");
+      var flashFx = document.getElementById("flashFx");
+      var comboBanner = document.getElementById("comboBanner");
+      var binVal = document.getElementById("binVal");
+      var timeVal = document.getElementById("timeVal");
+      var timeFill = document.getElementById("timeFill");
+      var timeFlower = document.getElementById("timeFlower");
+      var scoreVal = document.getElementById("scoreVal");
+      var comboVal = document.getElementById("comboVal");
+      var caughtVal = document.getElementById("caughtVal");
+      var missedVal = document.getElementById("missedVal");
+      var wrongVal = document.getElementById("wrongVal");
+      var pauseBtn = document.getElementById("pauseBtn");
+      var sndBtn = document.getElementById("sndBtn");
+      var startOverlay = document.getElementById("startOverlay");
+      var countOverlay = document.getElementById("countOverlay");
+      var countNum = document.getElementById("countNum");
+      var pauseOverlay = document.getElementById("pauseOverlay");
+      var endOverlay = document.getElementById("endOverlay");
+      var resultCard = document.getElementById("resultCard");
+      var carriage = document.getElementById("carriage");
+      var mastEl = document.getElementById("mast");
+      var finL = document.getElementById("finL");
+      var finR = document.getElementById("finR");
+      var tipL = finL.querySelector(".tip");
+      var tipR = finR.querySelector(".tip");
+      var carLed = document.getElementById("carLed");
+      var armBeam = document.getElementById("armBeam");
+
+      /* ---------- sound : Web Audio synth — one loud, punchy voice per event ---------- */
+      var SND = true;
+      var AC = null, noiseBuf = null, master = null;
+      function ac() {
+        if (!AC) {
+          var Ctor = window.AudioContext || window.webkitAudioContext;
+          if (!Ctor) return null;
+          AC = new Ctor();
+          try {
+            var comp = AC.createDynamicsCompressor();
+            comp.threshold.value = -14;
+            comp.knee.value = 22;
+            comp.ratio.value = 8;
+            comp.attack.value = 0.002;
+            comp.release.value = 0.18;
+            master = AC.createGain();
+            master.gain.value = 0.9;
+            master.connect(comp);
+            comp.connect(AC.destination);
+          } catch (e) { master = AC.destination; }
+        }
+        if (AC.state === "suspended") AC.resume();
+        return AC;
+      }
+      function out() { return master || AC.destination; }
+      /* single oscillator voice with a fast-attack punch envelope */
+      function tone(o) {
+        if (!SND) return;
+        try {
+          var ctx = ac(); if (!ctx) return;
+          var t0 = ctx.currentTime + (o.delay || 0);
+          var osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = o.type || "sine";
+          osc.frequency.setValueAtTime(o.freq, t0);
+          if (o.slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.slideTo), t0 + o.dur);
+          var v = o.vol || 0.12;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(v, t0 + (o.attack || 0.006));
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
+          osc.connect(g); g.connect(out());
+          osc.start(t0); osc.stop(t0 + o.dur + 0.03);
+        } catch (e) { /* audio is decoration only */ }
+      }
+      /* filtered noise burst : whooshes, impacts, air blasts */
+      function noiseHit(o) {
+        if (!SND) return;
+        try {
+          var ctx = ac(); if (!ctx) return;
+          if (!noiseBuf) {
+            noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
+            var d = noiseBuf.getChannelData(0);
+            for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          }
+          var t0 = ctx.currentTime + (o.delay || 0);
+          var src = ctx.createBufferSource(); src.buffer = noiseBuf;
+          src.playbackRate.value = o.rate || 1;
+          var f = ctx.createBiquadFilter();
+          f.type = o.ftype || "bandpass";
+          f.frequency.setValueAtTime(o.freq || 3000, t0);
+          if (o.fslide) f.frequency.exponentialRampToValueAtTime(Math.max(40, o.fslide), t0 + o.dur);
+          f.Q.value = o.q || 0.8;
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(o.vol || 0.15, t0);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
+          src.connect(f); f.connect(g); g.connect(out());
+          src.start(t0); src.stop(t0 + o.dur + 0.03);
+        } catch (e) { /* ignore */ }
+      }
+      /* deep impact thump : pitch-dropping sine plus a low noise smack */
+      function thump(vol, freq, dur, delay) {
+        tone({ freq: freq || 150, slideTo: 42, dur: dur || 0.22, type: "sine", vol: vol || 0.5, delay: delay || 0 });
+        noiseHit({ dur: 0.06, freq: 900, ftype: "lowpass", vol: (vol || 0.5) * 0.5, delay: delay || 0 });
+      }
+      function beep(freq, dur, type, vol, slideTo, delay) {
+        tone({ freq: freq, dur: dur, type: type || "sine", vol: (vol || 0.05) * 2.2, slideTo: slideTo, delay: delay });
+      }
+      function hiss(dur, vol) {
+        noiseHit({ dur: dur, freq: 3400, vol: (vol || 0.05) * 2.4, q: 0.7 });
+      }
+      function servo(dur) { tone({ freq: 150, slideTo: 95, dur: dur || 0.3, type: "sawtooth", vol: 0.035 }); tone({ freq: 302, slideTo: 210, dur: dur || 0.3, type: "square", vol: 0.018 }); }
+      function clunk() { thump(0.55, 130, 0.16, 0); tone({ freq: 64, slideTo: 40, dur: 0.18, type: "triangle", vol: 0.3, delay: 0.01 }); }
+
+      /* 點到瑕疵：鎖定嗶嗶 + 金屬夾擊 + 低音重擊 */
+      function sndCatchDefect() {
+        tone({ freq: 1250, dur: 0.07, type: "square", vol: 0.16 });
+        tone({ freq: 1900, dur: 0.09, type: "square", vol: 0.13, delay: 0.05 });
+        noiseHit({ dur: 0.09, freq: 5200, ftype: "highpass", vol: 0.30, delay: 0.02 });
+        thump(0.5, 190, 0.18, 0.03);
+        tone({ freq: 660, slideTo: 990, dur: 0.12, type: "sawtooth", vol: 0.10, delay: 0.04 });
+      }
+      /* 連擊：音階隨連擊數往上爬；5 的倍數再疊一段小號式歡呼 */
+      function sndCombo(n) {
+        var scale = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
+        var base = scale[Math.min(Math.max(n - 2, 0), scale.length - 1)];
+        tone({ freq: base, dur: 0.12, type: "triangle", vol: 0.30 });
+        tone({ freq: base * 1.5, dur: 0.14, type: "triangle", vol: 0.24, delay: 0.06 });
+        tone({ freq: base * 2, dur: 0.20, type: "sine", vol: 0.22, delay: 0.12 });
+        noiseHit({ dur: 0.12, freq: 6000, ftype: "highpass", vol: 0.10, delay: 0.05 });
+        if (n % 5 === 0) {
+          var f = [784, 988, 1175, 1568];
+          for (var i = 0; i < f.length; i++) tone({ freq: f[i], dur: 0.22, type: "sawtooth", vol: 0.14, delay: 0.16 + i * 0.07 });
+          thump(0.45, 160, 0.25, 0.16);
+        }
+      }
+      /* 瑕疵進回收桶：下墜呼嘯 + 重落桶底 + 金屬餘響 */
+      function sndBinDrop() {
+        noiseHit({ dur: 0.30, freq: 2600, fslide: 300, vol: 0.22, q: 1.4 });
+        thump(0.7, 120, 0.30, 0.26);
+        tone({ freq: 320, slideTo: 90, dur: 0.20, type: "square", vol: 0.14, delay: 0.27 });
+        tone({ freq: 1560, dur: 0.30, type: "sine", vol: 0.12, delay: 0.30 });
+        tone({ freq: 2340, dur: 0.22, type: "sine", vol: 0.07, delay: 0.33 });
+        noiseHit({ dur: 0.10, freq: 4200, vol: 0.16, delay: 0.28 });
+      }
+      /* 良品放行：輕快雙音叮噹 + 一點滾輪滑音 */
+      function sndGoodShip() {
+        tone({ freq: 880, dur: 0.10, type: "sine", vol: 0.20 });
+        tone({ freq: 1318, dur: 0.16, type: "sine", vol: 0.18, delay: 0.07 });
+        noiseHit({ dur: 0.14, freq: 1800, fslide: 3200, vol: 0.05, delay: 0.02 });
+      }
+      /* 誤點：粗糙雙段蜂鳴 + 低頻震動 */
+      function sndWrong() {
+        tone({ freq: 185, dur: 0.14, type: "sawtooth", vol: 0.34 });
+        tone({ freq: 175, dur: 0.20, type: "sawtooth", vol: 0.34, delay: 0.17 });
+        tone({ freq: 92, dur: 0.34, type: "square", vol: 0.16 });
+        noiseHit({ dur: 0.30, freq: 500, ftype: "lowpass", vol: 0.20 });
+      }
+      /* 瑕疵漏出貨：警報音下墜兩次 + 重擊 */
+      function sndMiss() {
+        tone({ freq: 720, slideTo: 180, dur: 0.42, type: "sawtooth", vol: 0.30 });
+        tone({ freq: 360, slideTo: 90, dur: 0.42, type: "square", vol: 0.16, delay: 0.02 });
+        thump(0.6, 140, 0.30, 0.05);
+        noiseHit({ dur: 0.35, freq: 1200, fslide: 200, vol: 0.18, delay: 0.03 });
+        tone({ freq: 720, slideTo: 180, dur: 0.30, type: "sawtooth", vol: 0.20, delay: 0.30 });
+      }
+      /* 暫停：下行雙音；繼續：上行三音 */
+      function sndPause() {
+        tone({ freq: 660, dur: 0.12, type: "triangle", vol: 0.26 });
+        tone({ freq: 440, dur: 0.20, type: "triangle", vol: 0.26, delay: 0.11 });
+        noiseHit({ dur: 0.05, freq: 2000, vol: 0.12 });
+      }
+      function sndResume() {
+        tone({ freq: 440, dur: 0.11, type: "triangle", vol: 0.26 });
+        tone({ freq: 660, dur: 0.13, type: "triangle", vol: 0.26, delay: 0.10 });
+        tone({ freq: 880, dur: 0.18, type: "triangle", vol: 0.22, delay: 0.20 });
+      }
+      /* 倒數嗶聲與開跑號 */
+      function sndTick(go) {
+        if (go) {
+          tone({ freq: 1047, dur: 0.28, type: "square", vol: 0.20 });
+          tone({ freq: 1568, dur: 0.34, type: "triangle", vol: 0.24, delay: 0.05 });
+          thump(0.4, 170, 0.20, 0);
+        } else {
+          tone({ freq: 587, dur: 0.11, type: "square", vol: 0.18 });
+          noiseHit({ dur: 0.05, freq: 3000, vol: 0.10 });
+        }
+      }
+      /* 時間到：收工號角 */
+      function sndTimeUp() {
+        var seq = [659, 659, 659, 523];
+        for (var i = 0; i < seq.length; i++) tone({ freq: seq[i], dur: 0.16, type: "square", vol: 0.20, delay: i * 0.15 });
+        tone({ freq: 784, dur: 0.50, type: "square", vol: 0.22, delay: 0.62 });
+        tone({ freq: 1047, dur: 0.50, type: "triangle", vol: 0.20, delay: 0.62 });
+        thump(0.5, 150, 0.30, 0.62);
+      }
+      /* 稱號印章：重重蓋下 + 紙面震響 + 閃亮尾音 */
+      function sndStamp() {
+        noiseHit({ dur: 0.07, freq: 1000, ftype: "lowpass", vol: 0.50 });
+        thump(0.85, 110, 0.40, 0.01);
+        tone({ freq: 55, dur: 0.42, type: "sine", vol: 0.40, delay: 0.01 });
+        noiseHit({ dur: 0.25, freq: 700, fslide: 150, vol: 0.20, delay: 0.05 });
+        tone({ freq: 1760, dur: 0.30, type: "sine", vol: 0.10, delay: 0.18 });
+        tone({ freq: 2637, dur: 0.36, type: "sine", vol: 0.07, delay: 0.24 });
+      }
+      /* browsers only unlock audio after a user gesture : warm the context up on first touch */
+      document.addEventListener("pointerdown", function () { if (SND) ac(); }, { passive: true });
+      document.addEventListener("keydown", function () { if (SND) ac(); });
+
+      function shuffled(a) {
+        var r = a.slice();
+        for (var i = r.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = r[i]; r[i] = r[j]; r[j] = t;
+        }
+        return r;
+      }
+      function makeBag(pool) {
+        return {
+          bag: [],
+          next: function () {
+            if (!this.bag.length) this.bag = shuffled(pool);
+            return this.bag.pop();
+          }
+        };
+      }
+      var meltBag = makeBag(MELT), brokenBag = makeBag(BROKEN), goodBag = makeBag(GOOD);
+      var deformBag = makeBag(DEFORM), underBag = makeBag(UNDER), overBag = makeBag(OVER);
+
+      MELT.concat(BROKEN, DEFORM, UNDER, OVER, GOOD).forEach(function (f) {
+        var im = new Image();
+        im.src = "assets/" + f + ".jpg";
+      });
+
+      var S = null;
+      function newState() {
+        return {
+          phase: "idle", timeLeft: DURATION, score: 0,
+          combo: 0, maxCombo: 0,
+          caught: 0, missed: 0, wrong: 0, shipped: 0, defects: 0,
+          items: [], held: [], spawnIn: 0.5, lastTs: 0, raf: 0, lastSecond: -1
+        };
+      }
+
+      /* ---------- geometry : standing side view ---------- */
+      function baseSize() { return Math.max(116, Math.min(168, stage.clientWidth * 0.30)); }
+      function surfaceY(lane) {
+        var H = stage.clientHeight;
+        return lane === 0 ? H - 202 : H - 130; /* far belt, near belt */
+      }
+      function laneTop(lane, size) { return surfaceY(lane) - size; }
+      function progress() { return 1 - S.timeLeft / DURATION; }
+
+      function laneFree(lane, size) {
+        for (var i = 0; i < S.items.length; i++) {
+          var it = S.items[i];
+          if (it.lane === lane && it.x < size + 40) return false;
+        }
+        return true;
+      }
+
+      function spawn() {
+        var lane = Math.random() < 0.5 ? 0 : 1;
+        var probe = baseSize() * (lane === 0 ? 0.78 : 1);
+        if (!laneFree(lane, probe)) {
+          lane = 1 - lane;
+          probe = baseSize() * (lane === 0 ? 0.78 : 1);
+          if (!laneFree(lane, probe)) return;
+        }
+        var kind, file;
+        if (Math.random() < 0.42) {
+          var r = Math.random();
+          if (r < 0.30) { kind = "melt"; file = meltBag.next(); }
+          else if (r < 0.52) { kind = "broken"; file = brokenBag.next(); }
+          else if (r < 0.68) { kind = "deform"; file = deformBag.next(); }
+          else if (r < 0.84) { kind = "under"; file = underBag.next(); }
+          else { kind = "over"; file = overBag.next(); }
+          S.defects++;
+        } else {
+          kind = "good";
+          file = goodBag.next();
+        }
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "item " + (lane === 0 ? "far" : "near");
+        btn.setAttribute("aria-label", "輸送帶上的冰淇淋，點按進行品管判斷");
+        var ph = document.createElement("span");
+        ph.className = "ph";
+        var img = document.createElement("img");
+        img.src = "assets/" + file + ".jpg";
+        img.alt = "";
+        img.draggable = false;
+        ph.appendChild(img);
+        btn.appendChild(ph);
+        var sh = document.createElement("span");
+        sh.className = "shadow";
+        btn.appendChild(sh);
+        stage.appendChild(btn);
+
+        var size = btn.offsetWidth || probe;
+        var p = progress();
+        var crossTime = 4.9 - 2.0 * p;
+        var speed = (stage.clientWidth + size * 2) / crossTime * (0.92 + Math.random() * 0.16);
+        var it = { el: btn, x: -size - 8, lane: lane, top: laneTop(lane, size), size: size, speed: speed, kind: kind, done: false, lockEl: null };
+        btn.style.transform = "translate(" + it.x + "px," + it.top + "px)";
+        var handler = function (ev) { if (ev) ev.preventDefault(); judge(it); };
+        btn.addEventListener("pointerdown", handler);
+        btn.addEventListener("click", handler);
+        S.items.push(it);
+      }
+
+      /* ---------- fx helpers ---------- */
+      function pop(x, y, text, cls) {
+        var el = document.createElement("div");
+        el.className = "pop" + (cls ? " " + cls : "");
+        el.textContent = text;
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        stage.appendChild(el);
+        setTimeout(function () { el.remove(); }, 950);
+      }
+      function burst(x, y) {
+        if (RM) return;
+        for (var i = 0; i < 16; i++) {
+          var s = document.createElement("span");
+          s.className = "spark" + (i % 4 === 0 ? " star" : (i % 4 === 2 ? " bolt" : ""));
+          var ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.4;
+          var dist = 52 + Math.random() * 58;
+          s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+          s.style.setProperty("--dy", Math.sin(ang) * dist - 18 + "px");
+          s.style.left = x + "px";
+          s.style.top = y + "px";
+          stage.appendChild(s);
+          (function (node) { setTimeout(function () { node.remove(); }, 720); })(s);
+        }
+      }
+      function ring(x, y, cls) {
+        if (RM) return;
+        var r = document.createElement("span");
+        r.className = "ringfx" + (cls ? " " + cls : "");
+        r.style.left = x + "px";
+        r.style.top = y + "px";
+        stage.appendChild(r);
+        setTimeout(function () { r.remove(); }, 600);
+      }
+      function flash(color) {
+        if (RM || !flashFx.animate) return;
+        flashFx.style.background = "radial-gradient(circle at 50% 55%,transparent 32%," + color + " 100%)";
+        flashFx.animate([
+          { opacity: 0 }, { opacity: 0.8, offset: 0.22 }, { opacity: 0 }
+        ], { duration: 420, easing: "ease-out" });
+      }
+      function shake(amp) {
+        if (RM || !stage.animate) return;
+        stage.animate([
+          { transform: "translateX(0)" },
+          { transform: "translateX(" + (-amp) + "px)" },
+          { transform: "translateX(" + amp + "px)" },
+          { transform: "translateX(" + (-amp * 0.5) + "px)" },
+          { transform: "translateX(0)" }
+        ], { duration: 320, easing: "ease-in-out" });
+      }
+      var towerTimer = 0;
+      function towerFlash(cls, ms) {
+        tower.classList.remove("on-warn", "on-alarm");
+        if (cls) tower.classList.add(cls);
+        clearTimeout(towerTimer);
+        towerTimer = setTimeout(function () {
+          tower.classList.remove("on-warn", "on-alarm");
+        }, ms || 650);
+      }
+      var bannerTimer = 0;
+      function showCombo(n) {
+        comboBanner.textContent = "COMBO ×" + n + " 連擊！";
+        comboBanner.hidden = false;
+        if (comboBanner.animate && !RM) {
+          comboBanner.animate([
+            { transform: "translate(-50%,-50%) scale(.4)", opacity: 0 },
+            { transform: "translate(-50%,-50%) scale(1.18)", opacity: 1, offset: 0.35 },
+            { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.7 },
+            { transform: "translate(-50%,-58%) scale(1)", opacity: 0 }
+          ], { duration: 950, easing: "ease-out" });
+        }
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(function () { comboBanner.hidden = true; }, 960);
+      }
+      function confetti() {
+        if (RM) return;
+        var colors = ["#e30613", "#f5a300", "#22262a", "#0da678", "#ffffff"];
+        var W = stage.clientWidth;
+        for (var i = 0; i < 30; i++) {
+          var c = document.createElement("span");
+          c.className = "confetti";
+          c.style.left = (Math.random() * (W - 14)) + "px";
+          c.style.background = colors[i % colors.length];
+          c.style.animationDelay = (Math.random() * 0.45) + "s";
+          stage.appendChild(c);
+          (function (node) { setTimeout(function () { node.remove(); }, 2300); })(c);
+        }
+      }
+
+      /* ---------- gantry robot arm ---------- */
+      var GRIP0 = 97;              /* grip point y when mast = 0 */
+      var BIN_X = 65;              /* bin mouth centre x */
+      var arm = { x: 200, mast: 14, grip: 1, phase: "idle", job: null, queue: [], t: 0, dropped: false };
+      function homeX() { return stage.clientWidth * 0.55; }
+      function moveToward(cur, target, step) {
+        if (cur < target) return Math.min(target, cur + step);
+        if (cur > target) return Math.max(target, cur - step);
+        return cur;
+      }
+      function gripY() { return GRIP0 + arm.mast; }
+      function grabMastFor(it) { return Math.max(6, it.top + it.size * 0.30 + 7 - GRIP0); }
+
+      function attachItem(it) {
+        var gy = gripY();
+        it.el.style.transform = "translate(" + (arm.x - it.size / 2) + "px," + (gy - 7 - it.size * 0.30) + "px)";
+      }
+      function dropItem(it) {
+        var node = it.el;
+        var fromY = gripY() - 7 - it.size * 0.30;
+        if (node.animate && !RM) {
+          node.animate([
+            { transform: "translate(" + (arm.x - it.size / 2) + "px," + fromY + "px) scale(1)", opacity: "1" },
+            { transform: "translate(" + (BIN_X - it.size / 2) + "px," + (fromY + 78) + "px) scale(0.16) rotate(10deg)", opacity: "0.1" }
+          ], { duration: 320, easing: "cubic-bezier(.4,.6,.6,1)" });
+        }
+        setTimeout(function () { node.remove(); }, RM ? 30 : 330);
+        binBox.classList.remove("pulse");
+        void binBox.offsetWidth;
+        binBox.classList.add("pulse");
+        ring(BIN_X, 74, "");
+        sndBinDrop();
+      }
+
+      function renderArm(now) {
+        var rx = arm.x;
+        if (arm.phase === "idle" && !RM) rx += Math.sin(now / 900) * 5;
+        carriage.style.transform = "translateX(" + (rx - 48) + "px)";
+        mastEl.style.height = arm.mast + "px";
+        var open = arm.grip; /* 1 = open, 0 = closed */
+        var ang = 7 + open * 23;
+        var tipAng = 34 - open * 27;
+        finL.style.transform = "rotate(" + (-ang) + "deg)";
+        finR.style.transform = "rotate(" + ang + "deg)";
+        tipL.style.transform = "rotate(" + tipAng + "deg)";
+        tipR.style.transform = "rotate(" + (-tipAng) + "deg)";
+        var beamOn = arm.phase === "descend" || arm.phase === "close";
+        armBeam.classList.toggle("on", beamOn && !RM);
+        if (beamOn && arm.job) {
+          var gy = gripY();
+          armBeam.style.left = arm.x + "px";
+          armBeam.style.top = gy + "px";
+          armBeam.style.height = Math.max(6, arm.job.it.top - gy + 14) + "px";
+        }
+        carLed.className = "car-led" + (
+          arm.phase === "lift" || arm.phase === "toBin" || arm.phase === "open" ? " hold" :
+          arm.phase === "idle" ? "" : " busy");
+      }
+
+      function updateArm(dt, now) {
+        var mul = (RM ? 3.2 : 1) * (1 + Math.min(arm.queue.length, 3) * 0.3);
+        var carStep = 1500 * mul * dt;
+        var mastStep = 1080 * mul * dt;
+        switch (arm.phase) {
+          case "idle":
+            arm.x = moveToward(arm.x, homeX(), carStep);
+            arm.mast = moveToward(arm.mast, 14, mastStep);
+            arm.grip = moveToward(arm.grip, 1, dt * 6);
+            if (arm.queue.length) {
+              arm.job = arm.queue.shift();
+              arm.dropped = false;
+              arm.phase = "toTarget";
+              servo(0.32);
+            }
+            break;
+          case "toTarget": {
+            var tx = arm.job.it.x + arm.job.it.size / 2;
+            arm.x = moveToward(arm.x, tx, carStep);
+            arm.mast = moveToward(arm.mast, 30, mastStep);
+            if (Math.abs(arm.x - tx) < 2.5) { arm.phase = "descend"; servo(0.2); }
+            break;
+          }
+          case "descend": {
+            var gm = grabMastFor(arm.job.it);
+            arm.mast = moveToward(arm.mast, gm, mastStep);
+            if (Math.abs(arm.mast - gm) < 1.5) { arm.phase = "close"; arm.t = 0; }
+            break;
+          }
+          case "close":
+            arm.t += dt * (RM ? 3 : 1);
+            arm.grip = Math.max(0, 1 - arm.t / 0.2);
+            if (arm.t >= 0.2) {
+              arm.phase = "lift";
+              hiss(0.14, 0.05); clunk();
+              if (arm.job.it.lockEl) { arm.job.it.lockEl.remove(); arm.job.it.lockEl = null; }
+              servo(0.24);
+            }
+            break;
+          case "lift":
+            attachItem(arm.job.it);
+            arm.mast = moveToward(arm.mast, 10, mastStep);
+            if (Math.abs(arm.mast - 10) < 1.5) arm.phase = "toBin";
+            break;
+          case "toBin":
+            attachItem(arm.job.it);
+            arm.x = moveToward(arm.x, BIN_X, carStep);
+            if (Math.abs(arm.x - BIN_X) < 2.5) { arm.phase = "open"; arm.t = 0; }
+            break;
+          case "open":
+            if (!arm.dropped) { arm.dropped = true; dropItem(arm.job.it); }
+            arm.t += dt * (RM ? 3 : 1);
+            arm.grip = Math.min(1, arm.t / 0.18);
+            if (arm.t >= 0.18) arm.phase = "retract";
+            break;
+          case "retract":
+            arm.mast = moveToward(arm.mast, 14, mastStep);
+            if (Math.abs(arm.mast - 14) < 1.5) { arm.job = null; arm.phase = "idle"; }
+            break;
+        }
+        renderArm(now);
+      }
+      function resetArm() {
+        arm.queue = [];
+        arm.job = null;
+        arm.phase = "idle";
+        arm.x = homeX();
+        arm.mast = 14;
+        arm.grip = 1;
+        arm.dropped = false;
+        renderArm(0);
+      }
+
+      /* ---------- judging ---------- */
+      function removeFromItems(it) {
+        var i = S.items.indexOf(it);
+        if (i >= 0) S.items.splice(i, 1);
+      }
+
+      function judge(it) {
+        if (!S || S.phase !== "run" || it.done) return;
+        it.done = true;
+        removeFromItems(it);
+        var cx = it.x + it.size / 2, cy = it.top + it.size / 2;
+        if (it.kind === "good") {
+          S.wrong++;
+          S.combo = 0;
+          S.score = Math.max(0, S.score - 30);
+          pop(cx, it.top - 8, "−30 這是良品！", "bad");
+          ring(cx, cy, "red");
+          flash("rgba(227,6,19,.30)");
+          shake(6);
+          towerFlash("on-warn", 700);
+          sndWrong();
+          if (it.el.animate && !RM) {
+            it.el.animate([
+              { transform: "translate(" + it.x + "px," + it.top + "px) rotate(0deg)" },
+              { transform: "translate(" + (it.x - 9) + "px," + it.top + "px) rotate(-6deg)" },
+              { transform: "translate(" + (it.x + 9) + "px," + it.top + "px) rotate(6deg)" },
+              { transform: "translate(" + it.x + "px," + it.top + "px) rotate(0deg)", opacity: "0.25" }
+            ], { duration: 400, easing: "ease-out" });
+          }
+          var node = it.el;
+          setTimeout(function () { node.remove(); }, 410);
+        } else {
+          S.caught++;
+          S.combo++;
+          if (S.combo > S.maxCombo) S.maxCombo = S.combo;
+          var gain = 100 + Math.min(S.combo - 1, 10) * 10;
+          S.score += gain;
+          pop(cx, it.top - 10, "+" + gain + " " + LABEL[it.kind] + "攔下！", "");
+          burst(cx, cy);
+          ring(cx, cy, "");
+          flash("rgba(245,163,0,.30)");
+          sndCatchDefect();
+          if (S.combo >= 2) sndCombo(S.combo);
+          if (S.combo % 5 === 0) showCombo(S.combo);
+          /* freeze the item, mark it, and send the arm for it */
+          it.el.classList.add("held");
+          var lock = document.createElement("div");
+          lock.className = "lockbox";
+          lock.style.left = (it.x - 5) + "px";
+          lock.style.top = (it.top - 5) + "px";
+          lock.style.width = (it.size + 10) + "px";
+          lock.style.height = (it.size + 10) + "px";
+          stage.appendChild(lock);
+          it.lockEl = lock;
+          S.held.push(it);
+          arm.queue.push({ it: it });
+        }
+        updateHUD(true);
+      }
+
+      function exitItem(it) {
+        removeFromItems(it);
+        it.el.remove();
+        var W = stage.clientWidth;
+        if (it.kind === "good") {
+          S.shipped++;
+          S.score += 20;
+          pop(W - 56, it.top - 6, "+20 出貨", "mint");
+          ring(W - 34, it.top + it.size / 2, "mint");
+          sndGoodShip();
+        } else {
+          S.missed++;
+          S.combo = 0;
+          S.score = Math.max(0, S.score - 50);
+          pop(W - 64, it.top - 6, "漏失 −50", "bad");
+          ring(W - 34, it.top + it.size / 2, "red");
+          flash("rgba(227,6,19,.4)");
+          shake(11);
+          towerFlash("on-alarm", 800);
+          sndMiss();
+          tunnel.classList.add("alarm");
+          setTimeout(function () { tunnel.classList.remove("alarm"); }, 380);
+        }
+        updateHUD(true);
+      }
+
+      function updateHUD(force) {
+        var sec = Math.ceil(S.timeLeft);
+        if (force || sec !== S.lastSecond) {
+          S.lastSecond = sec;
+          timeVal.textContent = sec + " 秒";
+          timeVal.classList.toggle("red", sec <= 10 && S.phase === "run");
+          timeFill.classList.toggle("low", sec <= 10 && S.phase === "run");
+        }
+        var pct = Math.max(0, (S.timeLeft / DURATION) * 100);
+        timeFill.style.width = pct + "%";
+        timeFlower.style.left = pct + "%";
+        scoreVal.textContent = S.score;
+        comboVal.textContent = "×" + S.combo;
+        comboVal.classList.toggle("hot", S.combo >= 5);
+        caughtVal.textContent = S.caught;
+        missedVal.textContent = S.missed;
+        wrongVal.textContent = S.wrong;
+        binVal.textContent = S.caught;
+      }
+
+      function loop(ts) {
+        if (!S || S.phase !== "run") return;
+        if (!S.lastTs) S.lastTs = ts;
+        var dt = Math.min(0.05, (ts - S.lastTs) / 1000);
+        S.lastTs = ts;
+        S.timeLeft -= dt;
+        if (S.timeLeft <= 0) {
+          S.timeLeft = 0;
+          updateHUD(true);
+          finish();
+          return;
+        }
+        S.spawnIn -= dt;
+        if (S.spawnIn <= 0) {
+          spawn();
+          var p = progress();
+          S.spawnIn = (1.3 - 0.5 * p) * (0.8 + Math.random() * 0.45);
+        }
+        var W = stage.clientWidth;
+        for (var i = S.items.length - 1; i >= 0; i--) {
+          var it = S.items[i];
+          it.x += it.speed * dt;
+          if (it.x > W + 6) { exitItem(it); continue; }
+          it.el.style.transform = "translate(" + it.x + "px," + it.top + "px)";
+        }
+        updateArm(dt, ts);
+        updateHUD(false);
+        S.raf = requestAnimationFrame(loop);
+      }
+
+      function clearStageNodes() {
+        var nodes = stage.querySelectorAll(".item,.pop,.spark,.ringfx,.confetti,.lockbox");
+        for (var i = 0; i < nodes.length; i++) nodes[i].remove();
+      }
+
+      function start() {
+        if (S && S.raf) cancelAnimationFrame(S.raf);
+        S = newState();
+        clearStageNodes();
+        resetArm();
+        comboBanner.hidden = true;
+        endOverlay.hidden = true;
+        resultCard.hidden = true;
+        pauseOverlay.hidden = true;
+        startOverlay.hidden = true;
+        tower.classList.remove("on-run", "on-warn", "on-alarm");
+        updateHUD(true);
+        pauseBtn.disabled = true;
+        pauseBtn.textContent = "暫停";
+
+        countOverlay.hidden = false;
+        var steps = RM ? ["GO!"] : ["3", "2", "1", "GO!"];
+        var idx = 0;
+        S.phase = "count";
+        function step() {
+          if (!S || S.phase !== "count") return;
+          if (idx >= steps.length) {
+            countOverlay.hidden = true;
+            S.phase = "run";
+            S.lastTs = 0;
+            stage.classList.add("playing");
+            tower.classList.add("on-run");
+            pauseBtn.disabled = false;
+            S.raf = requestAnimationFrame(loop);
+            return;
+          }
+          countNum.textContent = steps[idx];
+          sndTick(steps[idx] === "GO!");
+          if (countNum.animate && !RM) {
+            countNum.animate([
+              { transform: "scale(.35)", opacity: 0 },
+              { transform: "scale(1.22)", opacity: 1, offset: 0.55 },
+              { transform: "scale(1)", opacity: 1 }
+            ], { duration: 340, easing: "ease-out" });
+          }
+          idx++;
+          setTimeout(step, RM ? 260 : 560);
+        }
+        step();
+      }
+
+      function finish() {
+        S.phase = "end";
+        stage.classList.remove("playing");
+        tower.classList.remove("on-run", "on-warn", "on-alarm");
+        pauseBtn.disabled = true;
+        for (var i = 0; i < S.items.length; i++) S.items[i].el.remove();
+        S.items = [];
+        for (var j = 0; j < S.held.length; j++) {
+          S.held[j].el.remove();
+          if (S.held[j].lockEl) S.held[j].lockEl.remove();
+        }
+        S.held = [];
+        resetArm();
+        confetti();
+        sndTimeUp();
+        setTimeout(sndStamp, 620);
+        var rate = S.defects > 0 ? S.caught / S.defects : 1;
+        var rank, msg;
+        if (S.caught >= 12 && rate >= 0.9 && S.wrong === 0) {
+          rank = "完美品管員";
+          msg = "瑕疵幾乎一支不漏，良品也一支沒誤傷。這種眼睛，AI 模型都要先跟你學看圖。";
+        } else if (rate >= 0.8 && S.wrong <= 2) {
+          rank = "品管小達人";
+          msg = "攔截率很高，輸送帶在你手上很安全。再挑戰一次，看能不能拚到完美品管員。";
+        } else if (rate >= 0.55) {
+          rank = "品管實習生";
+          msg = "已經抓到訣竅了。融化看塌不塌，破裂看完整不完整，變形看歪不歪，裝太少和裝太多看份量對不對。速度放慢一點先求準。";
+        } else {
+          rank = "品管新手";
+          msg = "第一次上輸送帶手忙腳亂很正常。先回上面複習融化和破裂的長相，再來一次會好很多。";
+        }
+        document.getElementById("rankVal").textContent = rank;
+        document.getElementById("endScore").textContent = S.score;
+        document.getElementById("endCaught").textContent = S.caught + " / " + S.defects;
+        document.getElementById("endMissed").textContent = S.missed;
+        document.getElementById("endWrong").textContent = S.wrong;
+        document.getElementById("endShipped").textContent = S.shipped;
+        document.getElementById("endCombo").textContent = "×" + S.maxCombo;
+        document.getElementById("endMsg").textContent = msg;
+        endOverlay.hidden = false;
+        resultCard.hidden = false;
+        setTimeout(function () {
+          resultCard.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" });
+        }, 350);
+      }
+
+      function pauseGame() {
+        if (!S || S.phase !== "run") return;
+        sndPause();
+        S.phase = "pause";
+        cancelAnimationFrame(S.raf);
+        stage.classList.remove("playing");
+        tower.classList.remove("on-run");
+        pauseOverlay.hidden = false;
+        pauseBtn.textContent = "繼續";
+      }
+      function resumeGame() {
+        if (!S || S.phase !== "pause") return;
+        sndResume();
+        S.phase = "run";
+        S.lastTs = 0;
+        pauseOverlay.hidden = true;
+        stage.classList.add("playing");
+        tower.classList.add("on-run");
+        pauseBtn.textContent = "暫停";
+        S.raf = requestAnimationFrame(loop);
+      }
+
+      document.getElementById("startBtn").addEventListener("click", start);
+      document.getElementById("againBtn").addEventListener("click", start);
+      document.getElementById("resumeBtn").addEventListener("click", resumeGame);
+      document.getElementById("reviewBtn").addEventListener("click", function () {
+        endOverlay.hidden = true;
+        resultCard.hidden = true;
+        startOverlay.hidden = false;
+        document.getElementById("howto").scrollIntoView({ behavior: RM ? "auto" : "smooth" });
+      });
+      pauseBtn.addEventListener("click", function () {
+        if (!S) return;
+        if (S.phase === "run") pauseGame();
+        else if (S.phase === "pause") resumeGame();
+      });
+      sndBtn.addEventListener("click", function () {
+        SND = !SND;
+        sndBtn.textContent = SND ? "音效 開" : "音效 關";
+        sndBtn.setAttribute("aria-pressed", SND ? "true" : "false");
+        if (SND) beep(760, 0.09, "sine", 0.04, 1040);
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) pauseGame();
+      });
+      window.addEventListener("resize", function () {
+        if (arm.phase === "idle") renderArm(0);
+      });
+
+      var tabs = document.querySelectorAll(".tabbar .tab");
+      for (var t = 0; t < tabs.length; t++) {
+        tabs[t].addEventListener("click", function () {
+          var go = this.getAttribute("data-go");
+          if (go === "top") window.scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" });
+          else {
+            var target = document.getElementById(go);
+            if (target) target.scrollIntoView({ behavior: RM ? "auto" : "smooth" });
+          }
+        });
+      }
+
+      S = newState();
+      updateHUD(true);
+      resetArm();
+    })();
+    </script>
+  </body>
+</html>
