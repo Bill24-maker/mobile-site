@@ -217,7 +217,7 @@
         box-shadow:0 18px 44px rgba(22,25,29,.16),inset 0 0 0 1px #fff;
         height:clamp(400px,96vw,480px);
         touch-action:manipulation;user-select:none;-webkit-user-select:none;
-        --isz:clamp(118px,30vw,168px);
+        --isz:clamp(124px,32vw,172px);
       }
 
       /* ----- 3D room (CSS perspective scene) ----- */
@@ -694,6 +694,7 @@
         min-height:52px;justify-content:center;border:none;background:transparent;
         color:var(--muted);font-size:.72rem;font-weight:800;border-radius:12px;padding:4px 0;
       }
+      a.tab{ text-decoration:none; color:inherit; }
       .tabbar .tab svg{ width:23px;height:23px; }
       .tabbar .tab.on{ color:var(--red); }
 
@@ -701,6 +702,19 @@
         .dot,.stage.playing .belt .band,.stage.playing .belt .rollers,.stage.playing .sweep,.stage.playing .dust,.stage.playing .item .ph::after,.hud .val.hot,.hud .val.red,.lockbox{ animation:none !important; }
         html{ scroll-behavior:auto; }
       }
+
+      /* 2026-12-04：5 秒教學、橫放提示 */
+      .tut .tut-step{ display:flex;flex-direction:column;align-items:center;gap:8px; }
+      .tut .tut-ico{ font-size:3.4rem;line-height:1;animation:tutbob .8s ease-in-out infinite alternate; }
+      @keyframes tutbob{ from{ transform:translateY(0) scale(1); } to{ transform:translateY(-8px) scale(1.08); } }
+      .tut h3{ font-size:1.7rem !important;color:var(--red-deep); }
+      .tut p{ font-size:1.05rem !important;font-weight:800;color:var(--ink) !important; }
+      .tut-dots{ display:flex;gap:8px; }
+      .tut-dots i{ width:9px;height:9px;border-radius:50%;background:#c9ced4; }
+      .tut-dots i.on{ background:var(--red); }
+      .rotate-tip{ display:none;margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#fff4e0;color:#7a4a00;font-weight:800;font-size:.86rem;text-align:center; }
+      @media (orientation:portrait) and (max-width:520px){ .rotate-tip{ display:block; } }
+      .shared-note{ font-size:.85rem;color:#5c6670;margin-top:6px; }
     </style>
   </head>
   <body>
@@ -832,6 +846,7 @@
           <button id="sndBtn" type="button" aria-pressed="true">音效 開</button>
         </div>
 
+        <p class="rotate-tip">手機橫放玩，冰淇淋更大、更好點！</p>
         <div class="stage" id="stage" aria-label="輸送帶遊戲區">
           <div class="scene" aria-hidden="true">
             <div class="room">
@@ -899,10 +914,20 @@
 
           <div class="overlay" id="startOverlay">
             <h3>準備上工了嗎？</h3>
-            <p>你站在產線正前方，兩條輸送帶一前一後從左邊進料、往右邊出貨。機械手臂 ARM-01 已在頭頂待命，你點到哪一支瑕疵，它就滑過去夾走。先認清楚上面五種瑕疵長什麼樣子，然後按下開始，撐滿 60 秒。</p>
+            <p>點壞掉的冰淇淋，機械手臂幫你夾走；好的放它走。60 秒，看你能攔下幾支！</p>
             <button class="big-btn" id="startBtn" type="button">開始品管</button>
           </div>
 
+
+          <div class="overlay tut" id="tutOverlay" hidden>
+            <div class="tut-step" id="tutStep">
+              <div class="tut-ico" id="tutIco">👆</div>
+              <h3 id="tutTitle">看到瑕疵就點</h3>
+              <p id="tutText">融化、破裂、變形、太少、太多</p>
+            </div>
+            <div class="tut-dots"><i class="on"></i><i></i><i></i></div>
+            <button class="ghost-btn" id="tutSkip" type="button">跳過教學</button>
+          </div>
           <div class="overlay" id="countOverlay" hidden>
             <div class="count-num" id="countNum">3</div>
           </div>
@@ -931,8 +956,10 @@
             <span>最高連擊 <b id="endCombo">0</b></span>
           </div>
           <p id="endMsg"></p>
+          <p class="shared-note" id="shareNote"></p>
           <div class="row">
             <button class="big-btn" id="againBtn" type="button">再玩一次</button>
+            <button class="ghost-btn" id="shareBtn" type="button">存成績卡</button>
             <button class="ghost-btn" id="reviewBtn" type="button">複習瑕疵長相</button>
           </div>
         </div>
@@ -1015,26 +1042,26 @@
     </main>
 
     <nav class="tabbar" aria-label="主要導覽">
-      <button class="tab" type="button" data-go="top">
+      <a class="tab" href="../../index.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>
         首頁
-      </button>
+      </a>
       <button class="tab on" type="button" data-go="game" aria-current="page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h4l2-6 3 12 2.5-6H21"/></svg>
         玩科學
       </button>
-      <button class="tab" type="button" data-go="know">
+      <a class="tab" href="../../index.html#fields">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
         探索科系
-      </button>
-      <button class="tab" type="button" data-go="know">
+      </a>
+      <a class="tab" href="../../index.html#nav">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5"/></svg>
         未來職涯
-      </button>
-      <button class="tab" type="button" data-go="top">
+      </a>
+      <a class="tab" href="https://foodsci.thu.edu.tw/?desktop=true" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z"/></svg>
         正式官網
-      </button>
+      </a>
     </nav>
 
     <script>
@@ -1102,7 +1129,7 @@
             comp.attack.value = 0.002;
             comp.release.value = 0.18;
             master = AC.createGain();
-            master.gain.value = 0.9;
+            master.gain.value = 1.0;
             master.connect(comp);
             comp.connect(AC.destination);
           } catch (e) { master = AC.destination; }
@@ -1125,7 +1152,7 @@
           g.gain.setValueAtTime(0.0001, t0);
           g.gain.exponentialRampToValueAtTime(v, t0 + (o.attack || 0.006));
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
-          osc.connect(g); g.connect(out());
+          osc.connect(g); g.connect(o.dest || out());
           osc.start(t0); osc.stop(t0 + o.dur + 0.03);
         } catch (e) { /* audio is decoration only */ }
       }
@@ -1150,7 +1177,7 @@
           var g = ctx.createGain();
           g.gain.setValueAtTime(o.vol || 0.15, t0);
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
-          src.connect(f); f.connect(g); g.connect(out());
+          src.connect(f); f.connect(g); g.connect(o.dest || out());
           src.start(t0); src.stop(t0 + o.dur + 0.03);
         } catch (e) { /* ignore */ }
       }
@@ -1165,16 +1192,30 @@
       function hiss(dur, vol) {
         noiseHit({ dur: dur, freq: 3400, vol: (vol || 0.05) * 2.4, q: 0.7 });
       }
-      function servo(dur) { tone({ freq: 150, slideTo: 95, dur: dur || 0.3, type: "sawtooth", vol: 0.035 }); tone({ freq: 302, slideTo: 210, dur: dur || 0.3, type: "square", vol: 0.018 }); }
-      function clunk() { thump(0.55, 130, 0.16, 0); tone({ freq: 64, slideTo: 40, dur: 0.18, type: "triangle", vol: 0.3, delay: 0.01 }); }
+      /* 機械手臂伺服馬達：上揚再回落的「滋——」+ 齒輪顆粒聲 */
+      function servo(dur) {
+        var d = dur || 0.3;
+        tone({ freq: 140, slideTo: 260, dur: d * 0.6, type: "sawtooth", vol: 0.10 });
+        tone({ freq: 260, slideTo: 150, dur: d * 0.5, type: "sawtooth", vol: 0.08, delay: d * 0.55 });
+        tone({ freq: 560, slideTo: 980, dur: d, type: "square", vol: 0.035 });
+        noiseHit({ dur: d, freq: 3800, q: 3, vol: 0.06 });
+      }
+      /* 氣壓缸「噗嘶」 */
+      function pneu(vol) { noiseHit({ dur: 0.28, freq: 5200, fslide: 1600, ftype: "highpass", vol: vol || 0.22 }); }
+      function clunk() { thump(0.75, 130, 0.16, 0); tone({ freq: 64, slideTo: 40, dur: 0.18, type: "triangle", vol: 0.4, delay: 0.01 }); noiseHit({ dur: 0.04, freq: 3200, q: 5, vol: 0.4 }); }
 
       /* 點到瑕疵：鎖定嗶嗶 + 金屬夾擊 + 低音重擊 */
+      /* 點到瑕疵（打地鼠式）：木槌敲擊 + 卡通彈跳 + 金幣叮 */
       function sndCatchDefect() {
-        tone({ freq: 1250, dur: 0.07, type: "square", vol: 0.16 });
-        tone({ freq: 1900, dur: 0.09, type: "square", vol: 0.13, delay: 0.05 });
-        noiseHit({ dur: 0.09, freq: 5200, ftype: "highpass", vol: 0.30, delay: 0.02 });
-        thump(0.5, 190, 0.18, 0.03);
-        tone({ freq: 660, slideTo: 990, dur: 0.12, type: "sawtooth", vol: 0.10, delay: 0.04 });
+        tone({ freq: 820, slideTo: 160, dur: 0.11, type: "square", vol: 0.34 });
+        tone({ freq: 260, slideTo: 80, dur: 0.16, type: "sine", vol: 0.70 });
+        noiseHit({ dur: 0.05, freq: 1900, q: 7, vol: 0.75 });
+        noiseHit({ dur: 0.03, freq: 5200, ftype: "highpass", vol: 0.25 });
+        tone({ freq: 1200, slideTo: 2800, dur: 0.08, type: "triangle", vol: 0.32, delay: 0.05 });
+        tone({ freq: 1568, dur: 0.07, type: "square", vol: 0.17, delay: 0.12 });
+        tone({ freq: 2093, dur: 0.24, type: "square", vol: 0.17, delay: 0.18 });
+        tone({ freq: 4186, dur: 0.20, type: "sine", vol: 0.05, delay: 0.18 });
+        vib(18);
       }
       /* 連擊：音階隨連擊數往上爬；5 的倍數再疊一段小號式歡呼 */
       function sndCombo(n) {
@@ -1200,25 +1241,34 @@
         noiseHit({ dur: 0.10, freq: 4200, vol: 0.16, delay: 0.28 });
       }
       /* 良品放行：輕快雙音叮噹 + 一點滾輪滑音 */
+      /* 良品放行：輸送帶出口「喀嚓」+ 收銀叮噹 */
       function sndGoodShip() {
-        tone({ freq: 880, dur: 0.10, type: "sine", vol: 0.20 });
-        tone({ freq: 1318, dur: 0.16, type: "sine", vol: 0.18, delay: 0.07 });
-        noiseHit({ dur: 0.14, freq: 1800, fslide: 3200, vol: 0.05, delay: 0.02 });
+        noiseHit({ dur: 0.05, freq: 2400, q: 4, vol: 0.30 });
+        tone({ freq: 1319, dur: 0.08, type: "triangle", vol: 0.30, delay: 0.03 });
+        tone({ freq: 1760, dur: 0.18, type: "triangle", vol: 0.26, delay: 0.10 });
+        tone({ freq: 2637, dur: 0.16, type: "sine", vol: 0.08, delay: 0.10 });
       }
       /* 誤點：粗糙雙段蜂鳴 + 低頻震動 */
+      /* 誤點良品：卡通「啵嗡」下滑 + 粗嗡嗡錯誤音 */
       function sndWrong() {
-        tone({ freq: 185, dur: 0.14, type: "sawtooth", vol: 0.34 });
-        tone({ freq: 175, dur: 0.20, type: "sawtooth", vol: 0.34, delay: 0.17 });
-        tone({ freq: 92, dur: 0.34, type: "square", vol: 0.16 });
-        noiseHit({ dur: 0.30, freq: 500, ftype: "lowpass", vol: 0.20 });
+        tone({ freq: 620, slideTo: 110, dur: 0.36, type: "triangle", vol: 0.42 });
+        tone({ freq: 190, dur: 0.14, type: "sawtooth", vol: 0.36, delay: 0.02 });
+        tone({ freq: 180, dur: 0.22, type: "sawtooth", vol: 0.36, delay: 0.19 });
+        tone({ freq: 90, dur: 0.38, type: "square", vol: 0.18 });
+        noiseHit({ dur: 0.28, freq: 500, ftype: "lowpass", vol: 0.26 });
+        vib(70);
       }
       /* 瑕疵漏出貨：警報音下墜兩次 + 重擊 */
+      /* 瑕疵漏出貨：工廠警報器兩聲 + 重擊 */
       function sndMiss() {
-        tone({ freq: 720, slideTo: 180, dur: 0.42, type: "sawtooth", vol: 0.30 });
-        tone({ freq: 360, slideTo: 90, dur: 0.42, type: "square", vol: 0.16, delay: 0.02 });
-        thump(0.6, 140, 0.30, 0.05);
-        noiseHit({ dur: 0.35, freq: 1200, fslide: 200, vol: 0.18, delay: 0.03 });
-        tone({ freq: 720, slideTo: 180, dur: 0.30, type: "sawtooth", vol: 0.20, delay: 0.30 });
+        for (var i = 0; i < 2; i++) {
+          tone({ freq: 880, dur: 0.17, type: "sawtooth", vol: 0.26, delay: i * 0.36 });
+          tone({ freq: 660, dur: 0.17, type: "sawtooth", vol: 0.26, delay: i * 0.36 + 0.18 });
+          tone({ freq: 440, dur: 0.34, type: "square", vol: 0.10, delay: i * 0.36 });
+        }
+        thump(0.75, 140, 0.32, 0.02);
+        noiseHit({ dur: 0.35, freq: 1200, fslide: 200, vol: 0.22, delay: 0.03 });
+        vib([90, 50, 90]);
       }
       /* 暫停：下行雙音；繼續：上行三音 */
       function sndPause() {
@@ -1259,6 +1309,138 @@
         tone({ freq: 1760, dur: 0.30, type: "sine", vol: 0.10, delay: 0.18 });
         tone({ freq: 2637, dur: 0.36, type: "sine", vol: 0.07, delay: 0.24 });
       }
+
+      /* ================= 2026-12-04 音效升級：工廠環境音、輸送帶、配樂、最後 10 秒 ================= */
+      function vib(p) { try { if (SND && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+      var BUS = null;
+      function buses() {
+        var ctx = ac(); if (!ctx) return null;
+        if (!BUS) {
+          BUS = { amb: ctx.createGain(), mus: ctx.createGain() };
+          BUS.amb.gain.value = 0; BUS.mus.gain.value = 0;
+          BUS.amb.connect(out()); BUS.mus.connect(out());
+        }
+        return BUS;
+      }
+      function noiseBuffer(ctx, secs, brown) {
+        var b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * secs), ctx.sampleRate);
+        var d = b.getChannelData(0), last = 0;
+        for (var i = 0; i < d.length; i++) {
+          var w = Math.random() * 2 - 1;
+          if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+        }
+        return b;
+      }
+      var AMB = null;
+      function ambStart() {
+        if (!SND || AMB) return;
+        var ctx = ac(), b = buses(); if (!ctx || !b) return;
+        try {
+          AMB = { nodes: [], timer: 0, lfo: null, nextClack: ctx.currentTime + 0.1, nextEvent: ctx.currentTime + 2.2 };
+          /* 1. 機器低頻嗡嗡聲 */
+          [[55, "sine", 0.16], [110.4, "sawtooth", 0.05], [165.3, "sawtooth", 0.02]].forEach(function (h) {
+            var o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+            o.type = h[1]; o.frequency.value = h[0]; lp.type = "lowpass"; lp.frequency.value = 240; g.gain.value = h[2];
+            o.connect(lp); lp.connect(g); g.connect(b.amb); o.start(); AMB.nodes.push(o);
+          });
+          /* 2. 通風與空調氣流 */
+          var air = ctx.createBufferSource(); air.buffer = noiseBuffer(ctx, 3, true); air.loop = true;
+          var lp2 = ctx.createBiquadFilter(); lp2.type = "lowpass"; lp2.frequency.value = 650;
+          var ga = ctx.createGain(); ga.gain.value = 0.30;
+          air.connect(lp2); lp2.connect(ga); ga.connect(b.amb); air.start(); AMB.nodes.push(air);
+          /* 3. 輸送帶皮帶摩擦：帶通雜訊 + 滾輪節奏起伏 */
+          var belt = ctx.createBufferSource(); belt.buffer = noiseBuffer(ctx, 2, false); belt.loop = true;
+          var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 300; bp.Q.value = 1.1;
+          var gb = ctx.createGain(); gb.gain.value = 0.10;
+          var lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 8; lg.gain.value = 0.07;
+          lfo.connect(lg); lg.connect(gb.gain);
+          belt.connect(bp); bp.connect(gb); gb.connect(b.amb); belt.start(); lfo.start();
+          AMB.nodes.push(belt, lfo); AMB.lfo = lfo;
+          b.amb.gain.cancelScheduledValues(ctx.currentTime);
+          b.amb.gain.setTargetAtTime(0.85, ctx.currentTime, 0.35);
+          AMB.timer = setInterval(ambTick, 50);
+        } catch (e) { AMB = null; }
+      }
+      function ambTick() {
+        if (!AMB || !AC) return;
+        var now = AC.currentTime;
+        var p = (S && S.phase === "run") ? progress() : 0;
+        var rate = 5 + 8 * p;                     /* 滾輪喀喀聲隨輸送帶加速 */
+        if (AMB.lfo) AMB.lfo.frequency.setTargetAtTime(7 + 9 * p, now, 0.3);
+        while (AMB.nextClack < now + 0.15) {
+          var d = Math.max(0, AMB.nextClack - now);
+          noiseHit({ dur: 0.028, freq: 1500 + Math.random() * 700, q: 5, vol: 0.10, delay: d, dest: BUS.amb });
+          if (Math.random() < 0.25) tone({ freq: 95, dur: 0.05, type: "square", vol: 0.04, delay: d, dest: BUS.amb });
+          AMB.nextClack += (1 / rate) * (0.85 + Math.random() * 0.3);
+        }
+        if (now > AMB.nextEvent) {
+          var r = Math.random();
+          if (r < 0.35) noiseHit({ dur: 0.55, freq: 5600, fslide: 2400, ftype: "highpass", vol: 0.12, dest: BUS.amb });         /* 遠處氣壓閥 */
+          else if (r < 0.6) { tone({ freq: 210, slideTo: 150, dur: 0.22, type: "square", vol: 0.06, dest: BUS.amb }); noiseHit({ dur: 0.12, freq: 900, q: 2, vol: 0.10, dest: BUS.amb }); } /* 金屬碰撞 */
+          else if (r < 0.8) { tone({ freq: 1975, dur: 0.07, type: "square", vol: 0.025, dest: BUS.amb }); tone({ freq: 1975, dur: 0.07, type: "square", vol: 0.025, delay: 0.16, dest: BUS.amb }); } /* 機台嗶嗶 */
+          else noiseHit({ dur: 0.9, freq: 180, fslide: 90, ftype: "lowpass", vol: 0.16, dest: BUS.amb });                       /* 壓縮機啟動 */
+          AMB.nextEvent = now + 3 + Math.random() * 4.5;
+        }
+      }
+      function ambStop() {
+        if (!AMB || !AC) { AMB = null; return; }
+        var a = AMB; AMB = null;
+        clearInterval(a.timer);
+        try { BUS.amb.gain.cancelScheduledValues(AC.currentTime); BUS.amb.gain.setTargetAtTime(0, AC.currentTime, 0.2); } catch (e) {}
+        setTimeout(function () { a.nodes.forEach(function (n) { try { n.stop(); } catch (e) {} }); }, 900);
+      }
+
+      /* 配樂：小調電子節奏，輸送帶越快拍子越快；最後 10 秒衝刺 */
+      var MUS = null;
+      function midi(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+      var PROG = [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]];
+      function bpm() {
+        if (!S || S.phase !== "run") return 118;
+        return S.timeLeft <= 10 ? 172 : 118 + 34 * progress();
+      }
+      function musStart() {
+        if (!SND || MUS) return;
+        var ctx = ac(), b = buses(); if (!ctx || !b) return;
+        MUS = { step: 0, next: ctx.currentTime + 0.06, timer: setInterval(musTick, 25) };
+        b.mus.gain.cancelScheduledValues(ctx.currentTime);
+        b.mus.gain.setTargetAtTime(0.55, ctx.currentTime, 0.2);
+      }
+      function musTick() {
+        if (!MUS || !AC) return;
+        while (MUS.next < AC.currentTime + 0.12) {
+          musStep(MUS.step, Math.max(0, MUS.next - AC.currentTime));
+          MUS.next += 60 / bpm() / 4;
+          MUS.step++;
+        }
+      }
+      function musStep(i, d) {
+        var M = BUS.mus, s16 = i % 16, ch = PROG[Math.floor(i / 16) % 4];
+        var rush = S && S.phase === "run" && S.timeLeft <= 10;
+        if (s16 % 4 === 0) { tone({ freq: 150, slideTo: 45, dur: 0.16, type: "sine", vol: 0.9, delay: d, dest: M }); }
+        if (s16 % 2 === 1) noiseHit({ dur: 0.025, freq: 9000, ftype: "highpass", vol: rush ? 0.16 : 0.10, delay: d, dest: M });
+        if (s16 === 4 || s16 === 12) noiseHit({ dur: 0.09, freq: 1600, q: 1.2, vol: 0.40, delay: d, dest: M });
+        if (s16 % 2 === 0) tone({ freq: midi(ch[0] - 24 + (s16 % 8 === 6 ? 12 : 0)), dur: 0.13, type: "triangle", vol: 0.42, delay: d, dest: M });
+        if ([0, 3, 6, 10, 12, 14].indexOf(s16) >= 0) tone({ freq: midi(ch[(s16 >> 1) % 3] + 12), dur: 0.09, type: "square", vol: 0.07, delay: d, dest: M });
+        if (rush && s16 % 4 === 2) tone({ freq: midi(ch[2] + 24), dur: 0.06, type: "square", vol: 0.06, delay: d, dest: M });
+      }
+      function musStop() {
+        if (!MUS) return;
+        clearInterval(MUS.timer); MUS = null;
+        try { BUS.mus.gain.cancelScheduledValues(AC.currentTime); BUS.mus.gain.setTargetAtTime(0, AC.currentTime, 0.12); } catch (e) {}
+      }
+      /* 最後 10 秒：每秒滴答 + 心跳，最後 3 秒高音警示 */
+      function sndLastSeconds(sec) {
+        if (sec > 3) {
+          noiseHit({ dur: 0.03, freq: 3000, q: 6, vol: 0.45 });
+          tone({ freq: 70, slideTo: 45, dur: 0.12, type: "sine", vol: 0.55 });
+          tone({ freq: 70, slideTo: 45, dur: 0.12, type: "sine", vol: 0.40, delay: 0.16 });
+        } else {
+          tone({ freq: 1568, dur: 0.12, type: "square", vol: 0.22 });
+          tone({ freq: 1568, dur: 0.12, type: "square", vol: 0.16, delay: 0.16 });
+          vib(25);
+        }
+      }
+
       /* browsers only unlock audio after a user gesture : warm the context up on first touch */
       document.addEventListener("pointerdown", function () { if (SND) ac(); }, { passive: true });
       document.addEventListener("keydown", function () { if (SND) ac(); });
@@ -1283,10 +1465,21 @@
       var meltBag = makeBag(MELT), brokenBag = makeBag(BROKEN), goodBag = makeBag(GOOD);
       var deformBag = makeBag(DEFORM), underBag = makeBag(UNDER), overBag = makeBag(OVER);
 
-      MELT.concat(BROKEN, DEFORM, UNDER, OVER, GOOD).forEach(function (f) {
-        var im = new Image();
-        im.src = "assets/" + f + ".jpg";
-      });
+      // Load photos gently on mobile data: 2 per category first, the rest one at a time after page load
+      (function () {
+        var groups = [MELT, BROKEN, DEFORM, UNDER, OVER, GOOD];
+        var first = [], rest = [];
+        groups.forEach(function (g) { g.forEach(function (f, i) { (i < 2 ? first : rest).push(f); }); });
+        first.forEach(function (f) { var im = new Image(); im.src = "assets/" + f + ".jpg"; });
+        function trickle() {
+          if (!rest.length) return;
+          var im = new Image();
+          im.onload = im.onerror = function () { setTimeout(trickle, 60); };
+          im.src = "assets/" + rest.shift() + ".jpg";
+        }
+        if (document.readyState === "complete") trickle();
+        else window.addEventListener("load", trickle);
+      })();
 
       var S = null;
       function newState() {
@@ -1299,7 +1492,7 @@
       }
 
       /* ---------- geometry : standing side view ---------- */
-      function baseSize() { return Math.max(116, Math.min(168, stage.clientWidth * 0.30)); }
+      function baseSize() { return Math.max(124, Math.min(172, stage.clientWidth * 0.32)); }
       function surfaceY(lane) {
         var H = stage.clientHeight;
         return lane === 0 ? H - 202 : H - 130; /* far belt, near belt */
@@ -1527,7 +1720,7 @@
               arm.job = arm.queue.shift();
               arm.dropped = false;
               arm.phase = "toTarget";
-              servo(0.32);
+              servo(0.36);
             }
             break;
           case "toTarget": {
@@ -1540,7 +1733,7 @@
           case "descend": {
             var gm = grabMastFor(arm.job.it);
             arm.mast = moveToward(arm.mast, gm, mastStep);
-            if (Math.abs(arm.mast - gm) < 1.5) { arm.phase = "close"; arm.t = 0; }
+            if (Math.abs(arm.mast - gm) < 1.5) { arm.phase = "close"; arm.t = 0; pneu(0.18); }
             break;
           }
           case "close":
@@ -1561,7 +1754,7 @@
           case "toBin":
             attachItem(arm.job.it);
             arm.x = moveToward(arm.x, BIN_X, carStep);
-            if (Math.abs(arm.x - BIN_X) < 2.5) { arm.phase = "open"; arm.t = 0; }
+            if (Math.abs(arm.x - BIN_X) < 2.5) { arm.phase = "open"; arm.t = 0; pneu(0.14); }
             break;
           case "open":
             if (!arm.dropped) { arm.dropped = true; dropItem(arm.job.it); }
@@ -1680,6 +1873,7 @@
           timeVal.textContent = sec + " 秒";
           timeVal.classList.toggle("red", sec <= 10 && S.phase === "run");
           timeFill.classList.toggle("low", sec <= 10 && S.phase === "run");
+          if (!force && S.phase === "run" && sec <= 10 && sec >= 1) sndLastSeconds(sec);
         }
         var pct = Math.max(0, (S.timeLeft / DURATION) * 100);
         timeFill.style.width = pct + "%";
@@ -1730,6 +1924,7 @@
 
       function start() {
         if (S && S.raf) cancelAnimationFrame(S.raf);
+        ambStart();
         S = newState();
         clearStageNodes();
         resetArm();
@@ -1756,6 +1951,7 @@
             stage.classList.add("playing");
             tower.classList.add("on-run");
             pauseBtn.disabled = false;
+            musStart();
             S.raf = requestAnimationFrame(loop);
             return;
           }
@@ -1788,6 +1984,8 @@
         S.held = [];
         resetArm();
         confetti();
+        musStop();
+        setTimeout(ambStop, 1600);
         sndTimeUp();
         setTimeout(sndStamp, 620);
         var rate = S.defects > 0 ? S.caught / S.defects : 1;
@@ -1823,6 +2021,7 @@
       function pauseGame() {
         if (!S || S.phase !== "run") return;
         sndPause();
+        musStop(); ambStop();
         S.phase = "pause";
         cancelAnimationFrame(S.raf);
         stage.classList.remove("playing");
@@ -1833,6 +2032,7 @@
       function resumeGame() {
         if (!S || S.phase !== "pause") return;
         sndResume();
+        ambStart(); musStart();
         S.phase = "run";
         S.lastTs = 0;
         pauseOverlay.hidden = true;
@@ -1842,8 +2042,99 @@
         S.raf = requestAnimationFrame(loop);
       }
 
-      document.getElementById("startBtn").addEventListener("click", start);
-      document.getElementById("againBtn").addEventListener("click", start);
+
+      /* ---------- 5 秒教學（每次開新頁第一次按開始時出現） ---------- */
+      var tutSeen = false, tutTimer = 0;
+      var TUT = [
+        ["👆", "看到瑕疵就點", "融化、破裂、變形、太少、太多"],
+        ["🦾", "手臂幫你夾走", "連續點中有連擊加分"],
+        ["🍦", "好的不要點", "點錯 −30，漏掉 −50"]
+      ];
+      function runTutorial(done) {
+        var ov = document.getElementById("tutOverlay");
+        var dots = ov.querySelectorAll(".tut-dots i");
+        var i = 0;
+        startOverlay.hidden = true;
+        ov.hidden = false;
+        ambStart();
+        function show() {
+          if (i >= TUT.length) { finishTut(); return; }
+          document.getElementById("tutIco").textContent = TUT[i][0];
+          document.getElementById("tutTitle").textContent = TUT[i][1];
+          document.getElementById("tutText").textContent = TUT[i][2];
+          for (var k = 0; k < dots.length; k++) dots[k].className = k === i ? "on" : "";
+          tone({ freq: 880 + i * 220, dur: 0.12, type: "triangle", vol: 0.28 });
+          noiseHit({ dur: 0.04, freq: 2600, q: 5, vol: 0.3 });
+          i++;
+          tutTimer = setTimeout(show, RM ? 900 : 1650);
+        }
+        function finishTut() {
+          clearTimeout(tutTimer);
+          ov.hidden = true;
+          tutSeen = true;
+          done();
+        }
+        document.getElementById("tutSkip").onclick = finishTut;
+        show();
+      }
+      function startWithTutorial() {
+        var g = document.getElementById("game");
+        if (g && g.scrollIntoView) g.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" });
+        if (tutSeen) start(); else runTutorial(start);
+      }
+
+      /* ---------- IG 限時動態尺寸成績卡（1080×1920） ---------- */
+      function makeScoreCard() {
+        var c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+        var g = c.getContext("2d");
+        var F = "'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, 1080, 1920);
+        g.fillStyle = "#e30613"; g.fillRect(0, 0, 1080, 300);
+        for (var x = -200; x < 1280; x += 120) { g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(x, 0, 54, 300); }
+        g.fillStyle = "#fff"; g.font = "900 64px " + F; g.textAlign = "left";
+        g.fillText("THU FOODVERSE", 80, 130);
+        g.font = "700 46px " + F; g.fillText("遊戲二 · 智慧工廠輸送帶品管", 80, 210);
+        g.fillStyle = "#16191d"; g.font = "900 88px " + F; g.textAlign = "center";
+        g.fillText(document.getElementById("rankVal").textContent, 540, 520);
+        g.strokeStyle = "#e30613"; g.lineWidth = 10; g.strokeRect(190, 420, 700, 150);
+        g.fillStyle = "#e30613"; g.font = "900 260px " + F; g.fillText(String(S ? S.score : 0), 540, 900);
+        g.fillStyle = "#5c6670"; g.font = "700 48px " + F; g.fillText("總分", 540, 970);
+        var rows = [["攔下瑕疵", document.getElementById("endCaught").textContent], ["漏失", document.getElementById("endMissed").textContent],
+                    ["誤點", document.getElementById("endWrong").textContent], ["最高連擊", document.getElementById("endCombo").textContent]];
+        for (var r = 0; r < rows.length; r++) {
+          var y = 1110 + r * 130;
+          g.fillStyle = r % 2 ? "#ffffff" : "#f2f2f2"; g.fillRect(120, y - 80, 840, 120);
+          g.fillStyle = "#16191d"; g.textAlign = "left"; g.font = "700 52px " + F; g.fillText(rows[r][0], 170, y);
+          g.textAlign = "right"; g.font = "900 60px " + F; g.fillText(rows[r][1], 910, y);
+        }
+        g.textAlign = "center"; g.fillStyle = "#16191d"; g.font = "900 56px " + F;
+        g.fillText("你也來挑戰品管員！", 540, 1700);
+        g.fillStyle = "#5c6670"; g.font = "700 38px " + F;
+        g.fillText("東海大學食品科學系", 540, 1780);
+        g.fillText("bill24-maker.github.io/mobile-site", 540, 1840);
+        return c;
+      }
+      function shareScoreCard() {
+        var c = makeScoreCard();
+        var note = document.getElementById("shareNote");
+        c.toBlob(function (blob) {
+          if (!blob) return;
+          var file = null;
+          try { file = new File([blob], "THU_FOODVERSE_score.png", { type: "image/png" }); } catch (e) {}
+          if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: "THU FOODVERSE 成績卡" }).catch(function () {});
+          } else {
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob); a.download = "THU_FOODVERSE_score.png";
+            document.body.appendChild(a); a.click(); a.remove();
+            if (note) note.textContent = "成績卡已下載，可以從相簿分享到 IG 限時動態。";
+          }
+        }, "image/png");
+      }
+
+      document.getElementById("startBtn").addEventListener("click", startWithTutorial);
+      document.getElementById("againBtn").addEventListener("click", startWithTutorial);
+      document.getElementById("shareBtn").addEventListener("click", shareScoreCard);
       document.getElementById("resumeBtn").addEventListener("click", resumeGame);
       document.getElementById("reviewBtn").addEventListener("click", function () {
         endOverlay.hidden = true;
@@ -1860,7 +2151,10 @@
         SND = !SND;
         sndBtn.textContent = SND ? "音效 開" : "音效 關";
         sndBtn.setAttribute("aria-pressed", SND ? "true" : "false");
-        if (SND) beep(760, 0.09, "sine", 0.04, 1040);
+        if (SND) {
+          beep(760, 0.09, "sine", 0.04, 1040);
+          if (S && (S.phase === "run" || S.phase === "count")) { ambStart(); if (S.phase === "run") musStart(); }
+        } else { musStop(); ambStop(); }
       });
       document.addEventListener("visibilitychange", function () {
         if (document.hidden) pauseGame();
@@ -1886,5 +2180,26 @@
       resetArm();
     })();
     </script>
-  </body>
+  <!-- DESKTOP-LINK-GUARD v1: every link to foodsci.thu.edu.tw carries desktop=true, so the
+     official site never bounces the visitor back to this mobile site. This page never
+     redirects by itself. Checked in CI by scripts/check_desktop_links.py -->
+<script>
+(function(){
+  var HOST=/(^|\.)foodsci\.thu\.edu\.tw$/i;
+  function fix(a){
+    try{
+      var u=new URL(a.getAttribute('href'),location.href);
+      if(!HOST.test(u.hostname)) return;
+      if(u.searchParams.get('desktop')!=='true'){u.searchParams.set('desktop','true');a.href=u.toString();}
+    }catch(e){}
+  }
+  function all(){var l=document.querySelectorAll('a[href]');for(var i=0;i<l.length;i++)fix(l[i]);}
+  all();
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[href]'):null; if(a) fix(a);
+  },true);
+  document.addEventListener('DOMContentLoaded',all);
+})();
+</script>
+</body>
 </html>
