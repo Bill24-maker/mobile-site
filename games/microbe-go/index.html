@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Microbe GO 收集遊戲｜東海大學食品科學系</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<!-- Phaser 3.86.0, Three.js 0.187.0, both pinned versions from jsDelivr CDN -->
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.86.0/dist/phaser.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <span class="topbar-brand">THU / FOOD SCIENCE</span>
+  <span class="topbar-menu" aria-label="選單">☰</span>
+</header>
+
+<main class="page">
+  <section class="cover">
+    <p class="cover-kicker"><span class="cover-num">02</span>食品科學互動實驗室</p>
+    <h1>Microbe GO<br>微生物收集</h1>
+    <p class="cover-sub">原型第一版：先收一隻微生物。點一下麵包店，把包包 BUBU 帶回家。</p>
+    <p class="cover-note">重新整理就重置，不存任何資料。</p>
+  </section>
+
+  <section class="progress" aria-live="polite">
+    <span>收集進度</span>
+    <strong><span id="progress-count">0</span> / 1</strong>
+    <span class="progress-hint" id="progress-hint">還沒收集到任何微生物</span>
+  </section>
+
+  <section class="game-wrap">
+    <div id="game"></div>
+    <p class="game-caption">點一下地圖上的麵包店。第一版只有一家店、一隻微生物。</p>
+  </section>
+
+  <section class="about">
+    <h2>這一版有什麼</h2>
+    <ul>
+      <li>一張小鎮地圖，一家麵包店。</li>
+      <li>一隻微生物：包包 BUBU，麵包酵母菌。</li>
+      <li>收集到之後會跳出卡片，卡片上有一個會慢慢轉的 3D BUBU。</li>
+      <li>其餘四隻微生物與四家店，等這一版確認後再加。</li>
+    </ul>
+    <h2>還沒做的事</h2>
+    <ul>
+      <li>正式美術圖，現在的圖都是程式畫的佔位圖。</li>
+      <li>首頁的 #games 區塊與導覽連結，那是另外一個修改，作法寫在 README。</li>
+    </ul>
+  </section>
+</main>
+
+<!-- 收集卡片 -->
+<div class="card-overlay" id="card-overlay" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="card-name">
+    <button class="card-close" id="card-close" aria-label="關閉卡片">×</button>
+    <div class="card-turntable"><canvas id="turntable"></canvas></div>
+    <p class="card-id">NO. 01 / 麵包</p>
+    <h2 id="card-name">包包 BUBU</h2>
+    <p class="card-sci"><i>Saccharomyces cerevisiae</i></p>
+    <p class="card-fact">麵包酵母菌在麵團裡吃掉糖，產生二氧化碳，麵包就是被這些氣泡撐大的。沒有它，麵包發不起來。</p>
+    <p class="card-meta">收集地點：麵包店｜卡片上的 3D 模型用 Three.js 呈現，只在開卡片時載入。</p>
+    <button class="btn-primary" id="card-done">收進圖鑑</button>
+  </div>
+</div>
+
+<!-- 完成提示 -->
+<div class="toast" id="toast" hidden>收集完成！第一版只有一隻，你已經全收了。</div>
+
+<nav class="bottomnav" aria-label="手機底部導覽">
+  <a class="bottomnav-item" href="../../index.html"><span class="bottomnav-icon">⌂</span><span>首頁</span></a>
+  <a class="bottomnav-item active" href="../../index.html#demos"><span class="bottomnav-icon">⚗</span><span>玩科學</span></a>
+  <a class="bottomnav-item disabled" href="#" aria-disabled="true"><span class="bottomnav-icon">◈</span><span>探索科系</span></a>
+  <a class="bottomnav-item disabled" href="#" aria-disabled="true"><span class="bottomnav-icon">▣</span><span>未來職涯</span></a>
+  <a class="bottomnav-item" href="https://foodsci.thu.edu.tw/"><span class="bottomnav-icon">↗</span><span>正式官網</span></a>
+</nav>
+
+<script src="js/data.js"></script>
+<script src="js/turntable.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
