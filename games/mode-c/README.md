@@ -28,13 +28,9 @@ THU FOODVERSE 招生遊戲之二，Mode C 智慧食品工廠輸送帶品管。
 - 裝太多（3 張，生成圖）：`gen_over_1`、`gen_over_2`、`gen_over_3`
 - 良品（15 張，真實照片）：`normal_03`、`normal_05`、`normal_06`、`normal_07`、`normal_12`、`normal_15`、`softserve_05`、`softserve_07`、`softserve_08`、`sundae_01`、`sundae_03`、`sundae_05`、`scoops_01`、`scoops_04`、`scoops_07`
 
-## 注意：照片檔不在這個 PR 裡
+## 照片載入方式
 
-這個 PR 只有 `index.html`、`photos/manifest.csv` 與本說明。
-`assets/` 的 37 張 JPG 沒有一起上傳，原因是 Muse 用的 GitHub API 上傳一次只能傳文字內容，
-二進位圖片檔傳上去會損毀（已實測驗證），不是漏傳。
-請維護者用網頁上傳或本機 git push 把 `assets/` 的 37 張照片補進 `games/mode-c/assets/`，
-照片缺了遊戲會跑，但輸送帶上不會顯示圖片。
+37 張照片已放在 `assets/`。為了照顧行動網路，頁面先載入每類前 2 張，其餘在頁面載入完成後一張接一張背景下載。
 
 ## 授權與來源
 
