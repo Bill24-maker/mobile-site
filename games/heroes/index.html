@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0706">
+<link rel="icon" href="data:,">
+<title>食科英雄 冷凍庫突破戰｜東海大學食品科學系</title>
+  <script type="module" crossorigin src="./assets/index-zdkTkZty.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DBx9XwwL.css">
+<style>.home-link{display:inline-block;margin-top:12px;padding:10px 14px;color:#f5e6c8;font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:4px;min-height:44px}</style>
+</head>
+<body>
+<canvas id="game" aria-label="遊戲畫面"></canvas>
+<div id="fgFrame" aria-hidden="true"><img id="fgFactory" src="./img/fg.webp" alt=""><img id="fgIce" src="./img/ice_fg.webp" alt=""></div>
+<div id="vignette" aria-hidden="true"></div>
+<div id="hurt" aria-hidden="true"></div>
+<div id="bars" aria-hidden="true"></div>
+<div id="nums" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+<div id="ult" aria-hidden="true"><div id="ultLines"></div><img id="ultImg" alt=""></div>
+
+<header id="hud" hidden>
+  <div class="card hero">
+    <div class="name">冷鏈守衛</div>
+    <div class="meter hp"><i id="hpFill"></i><span id="hpText">220 / 220</span></div>
+    <div class="meter ultm"><i id="ultFill"></i><span id="ultText">全攻擊 0%</span></div>
+  </div>
+  <div class="mid">
+    <div id="stageText">第一區 冰淇淋工廠</div>
+    <div class="track" id="track"><i id="trackGate"></i><b id="trackHero"></b></div>
+    <div id="bossBar" hidden><span id="bossName"></span><div class="meter boss"><i id="bossFill"></i></div></div>
+  </div>
+  <div class="tools">
+    <span id="timer">00:00</span>
+    <button id="btnSound" class="chip" aria-pressed="true">音效 開</button>
+    <button id="btnQuality" class="chip">畫質 高</button>
+    <button id="btnFull" class="chip">全螢幕</button>
+  </div>
+</header>
+
+<div id="combo" aria-live="polite"></div>
+<div id="go" hidden>GO ▶</div>
+<div id="toast" hidden></div>
+<div id="banner" hidden></div>
+
+<nav id="controls" hidden>
+  <div class="pad">
+    <button class="dir" id="btnLeft" aria-label="向左">◀</button>
+    <button class="dir" id="btnRight" aria-label="向右">▶</button>
+  </div>
+  <div class="acts">
+    <button class="skill fire" id="btnFire"><b>火</b><small>高溫殺菌</small><em></em></button>
+    <button class="skill ice" id="btnIce"><b>冰</b><small>急速凍結</small><em></em></button>
+    <button class="skill thunder" id="btnThunder"><b>電</b><small>雷鳴連鎖</small><em></em></button>
+    <button class="attack" id="btnAttack"><b>攻擊</b></button>
+    <button class="ultbtn" id="btnUlt" disabled><b>全攻擊</b></button>
+  </div>
+</nav>
+
+<section id="start">
+  <div class="start-card">
+    <p class="kicker">東海大學食品科學系 · 招生遊戲 E · 橫向動作</p>
+    <h1>食科英雄<br><span>冷凍庫突破戰</span></h1>
+    <p class="lead">細菌與失控的機器闖進蛋捲冰淇淋工廠。一路打到底，衝破急速冷凍庫大門，在冰原擊倒「粗大冰晶」。打中敵人會累積全攻擊能量，滿了就能放大絕。</p>
+    <ul class="keys">
+      <li><b>手機</b> 左下方向鍵移動，右下攻擊、火冰電與全攻擊。</li>
+      <li><b>鍵盤</b> A D 或方向鍵移動，J 攻擊，1 2 3 放火冰電，K 或空白鍵全攻擊。</li>
+      <li><b>小提示</b> 細菌怕火（加熱殺菌），但李斯特菌不怕冷，冰凍對它效果很差。</li>
+    </ul>
+    <div class="meter load"><i id="loadFill"></i><span id="loadText">載入中 0%</span></div>
+    <button id="btnStart" disabled>載入中…</button>
+    <p class="fine">素材：主角 King 取自 Quaternius Ultimate Modular Characters（CC0）；機器人敵人 NVIDIA SimReady（CC BY 4.0），經減面與合併網格；背景、特效與全攻擊字圖為原創生成圖；冰原地面與前景框目前為程式繪製的暫代圖。</p>
+    <a class="home-link" href="../../index.html">← 回手機版首頁</a>
+  </div>
+</section>
+
+<section id="end" hidden>
+  <div class="start-card">
+    <p class="kicker" id="endKicker">任務完成</p>
+    <h1 id="endTitle">冷鏈守護成功</h1>
+    <div id="endStats"></div>
+    <div id="endTips"></div>
+    <button id="btnAgain">再玩一次</button>
+    <a class="home-link" href="../../index.html">← 回手機版首頁</a>
+  </div>
+</section>
+
+<section id="lose" hidden>
+  <div class="start-card small">
+    <h1>產線暫時失守</h1>
+    <p class="lead">從這一段重新開始，血量補滿，全攻擊能量保留。</p>
+    <button id="btnRetry">再戰一次</button>
+    <a class="home-link" href="../../index.html">← 回手機版首頁</a>
+  </div>
+</section>
+
+<section id="rotate" hidden>
+  <div class="rot-card">
+    <div class="phone" aria-hidden="true"></div>
+    <p>請將手機橫放，畫面更大更好玩</p>
+    <button id="btnPortrait" class="chip">直向繼續</button>
+  </div>
+</section>
+</body>
+</html>

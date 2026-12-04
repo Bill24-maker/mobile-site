@@ -1,41 +1,45 @@
-# Microbe GO 食科萌菌收集（遊戲 D）
+# Microbe GO 食科萌菌探索（遊戲 D）
 
 ## 這是什麼
 
-THU FOODVERSE 招生遊戲之三。東海食科小鎮有五家店，點進店家回答一題，答對就收集一隻食品微生物，收齊五隻得到「東海食品科學萌菌研究員」結算畫面。2026-12-04 由原型第一版（一店一菌）擴充為五店五菌。
+THU FOODVERSE 招生遊戲之三。散步地圖上有五家店，點一家店回答一題小問題，答對就收集一隻食品微生物，先全螢幕登場，再收進圖鑑卡的 3D 小轉盤。收齊五隻得到「東海食品科學萌菌研究員」結算畫面。
 
-| 店家 | 微生物 | 學名 | 食品 |
-| --- | --- | --- | --- |
-| 麵包店 | 包包 BUBU | *Saccharomyces cerevisiae* | 麵包 |
-| 便利商店 | 優優 YOYO | *Lactobacillus delbrueckii* subsp. *bulgaricus* | 優酪乳 |
-| 台式小吃店 | 麴寶 KOJI | *Aspergillus oryzae* | 醬油 |
-| 夜市小吃攤 | 菜菜 PICKY | *Lactiplantibacillus plantarum* | 發酵泡菜 |
-| 水果飲料店 | 醋寶 VIVI | *Acetobacter* spp. | 水果醋 |
+本版以 Muse 製作、Lee 於 2026-12-02 確認的頁面版為主體（單一 `index.html`），2026-12-04 由 Claude 加上背景音樂、環境音、底部導覽連結與防迴旋保護。
 
-## 怎麼跑
+| 店家 | 微生物 | 學名 | 食品 | 轉盤動作 |
+| --- | --- | --- | --- | --- |
+| 麵包店 | 包包 BUBU | *Saccharomyces cerevisiae* | 麵包 | 跳舞轉盤 |
+| 便利商店 | 優優 YOYO | *Lactobacillus delbrueckii* subsp. *bulgaricus* | 優酪乳 | 旋轉轉盤 |
+| 台式小吃店 | 麴寶 KOJI | *Aspergillus oryzae* | 醬油 | 扭扭轉盤 |
+| 夜市小吃攤 | 菜菜 PICKY | *Lactiplantibacillus plantarum* | 發酵泡菜 | 跳跳轉盤 |
+| 水果飲料店 | 醋寶 VIVI | *Acetobacter* spp. | 水果醋 | 漂浮轉盤 |
 
-上線後網址：`https://bill24-maker.github.io/mobile-site/games/microbe-go/`
-本機測試：在 repo 根目錄執行 `python3 -m http.server` 後開 `http://localhost:8000/games/microbe-go/`（Three.js 需經 HTTP 動態載入）。
+## 網址
+
+`https://bill24-maker.github.io/mobile-site/games/microbe-go/`
 
 ## 檔案
 
-| 檔案 | 說明 |
-| --- | --- |
-| `index.html` | 頁面、問答、收集特效、圖鑑卡、結算畫面、底部導覽 |
-| `css/style.css` | 樣式，主色照設計文件：#FFFFFF、#E30613、#111111、#F2F2F2，遊戲內加粉彩點綴 |
-| `js/data.js` | 五隻微生物、五家店、每店一題問答 |
-| `js/sound.js` | Web Audio 即時合成音效：小鎮環境音、音樂盒配樂、點店、答對、答錯、收集號角、結算 |
-| `js/turntable.js` | Three.js 0.187.0 3D 轉盤，五隻各有造型與動作，只在開卡片時載入 |
-| `js/main.js` | Phaser 3.86.0 主程式：地圖、店家、流程 |
+只有一個 `index.html`，視覺用 CSS、內嵌 SVG、Phaser canvas 與 Three.js WebGL 繪製，沒有圖片檔與音檔。
 
-## 版本來源（固定版本號）
+| 外部函式庫 | 版本 | 用途 |
+| --- | --- | --- |
+| Phaser | 3.86.0（jsDelivr） | 地圖裝飾背景，已關閉 Phaser 自帶音訊 |
+| three.js | 0.160.0（cdnjs） | 圖鑑卡 3D 小轉盤，載入失敗時改用 2D 備援 |
+| Google Fonts | Baloo 2、Noto Sans TC | 標題與內文字型，載入失敗時退回系統字型 |
 
-- Phaser 3.86.0：`https://cdn.jsdelivr.net/npm/phaser@3.86.0/dist/phaser.min.js`
-- Three.js 0.187.0：`https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js`（0.187.0 套件內沒有 three.module.min.js）
+## 音效
 
-## 規則
+1. 八種互動音效（Muse 版）：按鈕、點店家、答對、答錯、萌菌跳出、全屏登場、收進圖鑑、五隻收齊。
+2. 背景配樂與環境音（Claude 加入）：音樂盒小曲，加上小鎮微風與不定時鳥叫。收集越多配樂越熱鬧，1 隻加低音，3 隻加沙鈴，5 隻全收齊加快節奏。全屏登場與結算時配樂自動壓低，切到別的分頁時自動暫停。
+3. 全頁只建立一個 AudioContext，右上角「音效開／關」同時控制音效與配樂。
 
-- 免註冊、免儲存，收集狀態只放在記憶體，重新整理就重置。
-- 答錯可以重答，沒有時間壓力。
-- 地圖、店家、微生物目前都是程式繪製，正式美術圖確認後放在 `assets/`。
-- 微生物說明為一般知識說明，非引用文獻；正式發布前請食品微生物專業教師再檢查一次。
+## 導覽與防迴旋
+
+1. 底部分頁：首頁回手機版首頁，探索科系與未來職涯連到首頁對應區塊，正式官網開新分頁並帶 `?desktop=true`。
+2. 頁尾有 DESKTOP-LINK-GUARD，任何連到 foodsci.thu.edu.tw 的連結都會補上 `desktop=true`，本頁不做任何自動轉址。
+3. 推送時由 `scripts/check_desktop_links.py` 自動檢查。
+
+## 提醒
+
+角色學名與食品對應依企劃書設定，正式對外宣傳前，建議再請食品微生物專長的老師看一次。
