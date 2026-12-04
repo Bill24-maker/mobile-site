@@ -1,0 +1,18 @@
+name: Loop guard (no mobile <-> desktop redirect loop)
+on:
+  push:
+    paths: ['**/*.html', 'data/**', '.github/workflows/loop-guard.yml', 'scripts/check_desktop_links.py']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/check_desktop_links.py .
