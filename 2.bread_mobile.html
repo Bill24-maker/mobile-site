@@ -169,9 +169,14 @@ footer{text-align:center;padding:1.8rem 1rem;color:rgba(200,160,80,0.3);font-siz
   .hero h1{font-size:1.75rem}
   .pills .pill:nth-child(n+3){display:none}
 }
+.home-back{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:60;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(14,10,4,.82);border:1px solid var(--card-border);color:var(--amber-light);font-size:13px;font-weight:700;text-decoration:none;backdrop-filter:blur(6px)}
+.home-back:active{opacity:.75}
+.snd-toggle{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:60;width:42px;height:42px;border-radius:50%;background:rgba(14,10,4,.82);border:1px solid var(--card-border);color:#fff;font-size:18px}
+.ai-honest{font-size:clamp(11px,2.8vw,12.5px)!important;color:var(--text-secondary);border-left:3px solid var(--amber);padding-left:10px}
 </style>
 </head>
 <body>
+<a class="home-back" href="index.html" aria-label="返回手機版首頁">← 返回首頁</a>
 
 <!-- HERO -->
 <section class="hero" id="top">
@@ -199,6 +204,7 @@ footer{text-align:center;padding:1.8rem 1rem;color:rgba(200,160,80,0.3);font-siz
     <div class="ai-text">
       <h2>為什麼用 <span>AI</span> 學食品科學？</h2>
       <p>傳統食品科學需要在實驗室花數小時進行實驗。AI 讓你在 3 秒內模擬數百個實驗條件，即時看到科學規律。</p>
+      <p class="ai-honest">這一頁的「AI 預測」是用酵母活性、溫度、時間與梅納反應的食品科學公式建立的預測模型，示範模型怎麼從參數推算結果；系上 AI 課程會再教你用真實實驗數據訓練模型。</p>
       <div class="ai-feats">
         <div class="ai-feat"><div class="ai-feat-icon">🧠</div><div class="ai-feat-txt"><strong>即時參數預測</strong>AI 即時計算 CO₂ 產量、體積膨脹率與色澤指數。</div></div>
         <div class="ai-feat"><div class="ai-feat-icon">🎨</div><div class="ai-feat-txt"><strong>擬真視覺模擬</strong>Canvas 引擎呈現蛋液光澤、氣孔、紅豆餡的真實視覺效果。</div></div>
@@ -289,7 +295,7 @@ footer{text-align:center;padding:1.8rem 1rem;color:rgba(200,160,80,0.3);font-siz
   <h2>對 AI 食品科學感興趣嗎？</h2>
   <p>東海大學食品科學系提供完整學術訓練，從基礎科學到 AI 應用，培育下一代食品科技人才。</p>
   <div class="cta-btns">
-    <a href="https://foodsci.thu.edu.tw" class="btn-p" target="_blank">了解食科系課程</a>
+    <a href="https://foodsci.thu.edu.tw/?desktop=true" class="btn-p" target="_blank" rel="noopener noreferrer">了解食科系課程</a>
     <a href="#simulator" class="btn-s">再玩一次模擬器</a>
   </div>
 </section>
@@ -328,6 +334,23 @@ var G=(function(){
     sa('aUB',curTab===1&&bt<165&&!(bt>230||bf>42));
     sa('aGF',curTab===0&&ft>=24&&ft<=36&&y>=0.8&&sg<=8);
     sa('aGB',curTab===1&&bt>=175&&bt<=220&&bf>=20&&bf<=38&&!(bt>230||bf>42));
+    livePreview();
+  }
+
+  // 拉滑桿時麵團即時跟著變：直接畫出這組參數的最終樣子（模擬執行中不打斷）
+  var liveTimer=null;
+  function livePreview(){
+    if(rafId||typeof calcP!=='function') return;
+    clearTimeout(liveTimer);
+    liveTimer=setTimeout(function(){
+      var pr=calcP(),bake=curTab===1;
+      if(!bake){pr=Object.assign({},pr,{cs:0,burnt:false});}
+      drawExt('extC',pr.vol,pr.co2,pr.cs,1,bake,pr.burnt,pr.steam,pr.egg);
+      drawCS(pr.vol,pr.co2,pr.cs,1,bake,pr.burnt);
+      updM(1,pr,bake);
+      document.getElementById('phl').textContent=bake?'即時預覽：這組烘焙參數的出爐樣子':'即時預覽：這組發酵參數的麵團樣子';
+      if(window.BreadSnd) BreadSnd.tick();
+    },16);
   }
 
   function lerp(a,b,t){return a+(b-a)*t;}
@@ -367,9 +390,19 @@ var G=(function(){
     return{rw:Math.min(maxRW*base*scl,maxRW), rh:Math.min(maxRH*base*scl,maxRH)};
   }
 
+  // HiDPI canvas: draw in the original 300x230 (or 200x160) coordinates, render at device pixel ratio
+  function prep(cv){
+    var d=Math.min(window.devicePixelRatio||1,2);
+    if(!cv.dataset.bw){cv.dataset.bw=cv.width;cv.dataset.bh=cv.height;}
+    var bw=+cv.dataset.bw,bh=+cv.dataset.bh;
+    if(cv.width!==Math.round(bw*d)){cv.width=Math.round(bw*d);cv.height=Math.round(bh*d);}
+    var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);
+    return{ctx:c,W:bw,H:bh};
+  }
+
   function drawExt(cvId,vol,co2,cs,p,bake,burnt,steam,egg){
     var cv=document.getElementById(cvId);if(!cv)return;
-    var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    var _p=prep(cv),ctx=_p.ctx,W=_p.W,H=_p.H;
     ctx.clearRect(0,0,W,H);
     var bg=ctx.createRadialGradient(W/2,H*0.75,10,W/2,H*0.45,H*0.65);
     bg.addColorStop(0,'#2a1e0e');bg.addColorStop(1,'#0e0a04');
@@ -475,7 +508,7 @@ var G=(function(){
 
   function drawCS(vol,co2,cs,p,bake,burnt){
     var cv=document.getElementById('csC');if(!cv)return;
-    var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    var _p=prep(cv),ctx=_p.ctx,W=_p.W,H=_p.H;
     ctx.clearRect(0,0,W,H);
     var bg=ctx.createRadialGradient(W/2,H*0.75,10,W/2,H*0.45,H*0.6);
     bg.addColorStop(0,'#2e2416');bg.addColorStop(1,'#100c06');
@@ -606,8 +639,11 @@ var G=(function(){
   function runSim(){
     if(rafId){cancelAnimationFrame(rafId);rafId=null;}
     var pr=calcP(),bake=curTab===1,start=null,dur=3000;
+    // Maillard browning only happens in the oven: fermented dough stays pale
+    if(!bake){pr=Object.assign({},pr,{cs:0,burnt:false});}
     var btn=document.getElementById('runBtn'),dot=document.getElementById('pdot');
     btn.textContent='AI 模擬中...';btn.disabled=true;dot.style.background='#F0C050';
+    if(window.BreadSnd) BreadSnd.start(bake,dur/1000);
     function step(ts){
       if(!start)start=ts;
       var raw=Math.min(1,(ts-start)/dur);
@@ -629,7 +665,7 @@ var G=(function(){
       }
       document.getElementById('phl').textContent=lbl;
       if(raw<1){rafId=requestAnimationFrame(step);}
-      else{btn.textContent='▶ 重新 AI 模擬';btn.disabled=false;dot.style.background='#2E7D52';document.getElementById('noteBox').textContent=getNote(pr,bake);}
+      else{rafId=null;btn.textContent='▶ 重新 AI 模擬';btn.disabled=false;dot.style.background='#2E7D52';document.getElementById('noteBox').textContent=getNote(pr,bake);if(window.BreadSnd) BreadSnd.end(bake,pr.burnt);}
     }
     rafId=requestAnimationFrame(step);
   }
@@ -642,11 +678,82 @@ var G=(function(){
     requestAnimationFrame(heroAnim);
   }
 
-  return{switchTab:switchTab,sync:sync,runSim:runSim,heroAnim:heroAnim};
+  function preview(){
+    var pr=calcP();
+    drawExt('extC',pr.vol,pr.co2,0,0,false,false,false,false);
+    drawCS(pr.vol,pr.co2,0,0,false,false);
+  }
+
+  return{switchTab:switchTab,sync:sync,runSim:runSim,heroAnim:heroAnim,preview:preview};
 })();
 
 G.sync();
+G.preview();
 G.heroAnim();
+</script>
+
+<button class="snd-toggle" id="sndToggle" type="button" aria-pressed="true" aria-label="音效開關">🔊</button>
+<script>
+/* 麵包模擬器音效（Web Audio 即時合成）：發酵冒泡、烤箱風扇與劈啪、出爐「叮！」 */
+window.BreadSnd=(function(){
+  var AC=null,on=true,nb=null,loop=null,lastTick=0;
+  function ctx(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
+    nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);var d=nb.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+    if(AC.state==='suspended')AC.resume();return AC;}
+  function tone(f,d,type,v,delay,to){if(!on)return;var c=ctx();if(!c)return;try{var t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||0.2,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+0.05);}catch(e){}}
+  function noise(f,d,v,delay,type){if(!on)return;var c=ctx();if(!c)return;try{var t=c.currentTime+(delay||0),s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();
+    s.buffer=nb;fl.type=type||'bandpass';fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    s.connect(fl);fl.connect(g);g.connect(c.destination);s.start(t,Math.random()*0.5);s.stop(t+d+0.05);}catch(e){}}
+  return{
+    setOn:function(v){on=v;},
+    tick:function(){var n=Date.now();if(n-lastTick<70)return;lastTick=n;tone(1400,0.03,'triangle',0.05);},
+    start:function(bake,sec){
+      if(!on)return;var c=ctx();if(!c)return;
+      if(!bake){ /* 發酵：麵團裡的二氧化碳氣泡「啵啵」越冒越多 */
+        for(var i=0;i<28;i++){var t=Math.pow(i/28,0.7)*sec;var f=300+Math.random()*500;tone(f,0.08,'sine',0.12+Math.random()*0.1,t,f*2.4);}
+      }else{ /* 烘焙：烤箱點火、風扇運轉、表皮劈啪 */
+        tone(90,0.25,'square',0.12,0,60);noise(1200,0.25,0.25,0,'lowpass');
+        try{var o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();o.type='sawtooth';o.frequency.value=58;lp.type='lowpass';lp.frequency.value=260;
+          g.gain.setValueAtTime(0.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(0.12,c.currentTime+0.3);g.gain.setValueAtTime(0.12,c.currentTime+sec-0.3);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+sec);
+          o.connect(lp);lp.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+sec+0.1);}catch(e){}
+        for(var k=0;k<22;k++)noise(3500+Math.random()*3000,0.025,0.10+Math.random()*0.12,0.6+Math.random()*(sec-0.8),'highpass');
+      }
+    },
+    end:function(bake,burnt){
+      if(!bake){tone(660,0.15,'triangle',0.25);tone(990,0.25,'triangle',0.22,0.12);return;}
+      if(burnt){tone(220,0.3,'sawtooth',0.25);tone(196,0.4,'sawtooth',0.25,0.3);return;}
+      tone(2093,1.2,'sine',0.35);tone(4186,0.8,'sine',0.08); /* 叮！ */
+      tone(1047,0.2,'triangle',0.2,0.25);tone(1319,0.2,'triangle',0.2,0.37);tone(1568,0.4,'triangle',0.22,0.49);
+    }
+  };
+})();
+document.getElementById('sndToggle').addEventListener('click',function(){
+  var v=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',v?'true':'false');this.textContent=v?'🔊':'🔇';BreadSnd.setOn(v);
+});
+</script>
+<!-- DESKTOP-LINK-GUARD v1: every link to foodsci.thu.edu.tw carries desktop=true, so the
+     official site never bounces the visitor back to this mobile site. This page never
+     redirects by itself. Checked in CI by scripts/check_desktop_links.py -->
+<script>
+(function(){
+  var HOST=/(^|\.)foodsci\.thu\.edu\.tw$/i;
+  function fix(a){
+    try{
+      var u=new URL(a.getAttribute('href'),location.href);
+      if(!HOST.test(u.hostname)) return;
+      if(u.searchParams.get('desktop')!=='true'){u.searchParams.set('desktop','true');a.href=u.toString();}
+    }catch(e){}
+  }
+  function all(){var l=document.querySelectorAll('a[href]');for(var i=0;i<l.length;i++)fix(l[i]);}
+  all();
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[href]'):null; if(a) fix(a);
+  },true);
+  document.addEventListener('DOMContentLoaded',all);
+})();
 </script>
 </body>
 </html>

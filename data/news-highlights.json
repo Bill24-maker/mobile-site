@@ -1,0 +1,235 @@
+{
+ "version": "2026-12-04",
+ "covers_until": "2026-12-04",
+ "maintained_by": "manual monthly update (Claude writes, Muse uploads)",
+ "sources": [
+  "https://foodsci.thu.edu.tw/web/news/list.php?desktop=true",
+  "https://www.thu.edu.tw/"
+ ],
+ "count": 15,
+ "items": [
+  {
+   "src": "foodsci",
+   "src_label": "東海食科",
+   "id": 120,
+   "cid": "5",
+   "date": "2026-07-14",
+   "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=120&desktop=true",
+   "keywords": [
+    "生成式 AI",
+    "冠軍"
+   ],
+   "highlight": [
+    "生成式 AI 助攻，食科奪 AI 競賽冠軍"
+   ]
+  },
+  {
+   "src": "thu",
+   "src_label": "東海大學",
+   "id": 2026040052,
+   "cid": "",
+   "date": "2026-04-22",
+   "url": "https://tevent.thu.edu.tw/tEvent_front/tEvent.php?type=0&page=1&conference_code=2026040052",
+   "keywords": [
+    "精準營養"
+   ],
+   "highlight": [
+    "食科承辦教育部精準營養課程"
+   ]
+  },
+  {
+   "src": "thu",
+   "src_label": "東海大學",
+   "id": 20260420,
+   "cid": "",
+   "date": "2026-04-20",
+   "url": "https://www.thu.edu.tw/",
+   "keywords": [
+    "AI",
+    "永續"
+   ],
+   "highlight": [
+    "AI × 永續，東海三連霸天下公民獎"
+   ]
+  },
+  {
+   "src": "foodsci",
+   "src_label": "東海食科",
+   "id": 117,
+   "cid": "6",
+   "date": "2026-04-18",
+   "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&id=117&desktop=true",
+   "keywords": [
+    "AI",
+    "決策者"
+   ],
+   "highlight": [
+    "AI 是工具，食品科學家才是決策者"
+   ]
+  },
+  {
+   "src": "foodsci",
+   "src_label": "東海食科",
+   "id": 116,
+   "cid": "6",
+   "date": "2026-04-18",
+   "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&id=116&desktop=true",
+   "keywords": [
+    "跨足",
+    "營養"
+   ],
+   "highlight": [
+    "食品科學：跨足農業、化學與營養"
+   ]
+  },
+  {
+   "src": "thu",
+   "src_label": "東海大學",
+   "id": 4581,
+   "cid": "23",
+   "date": "2026-03-26",
+   "url": "https://www.thu.edu.tw/web/news/detail.php?cid=23&id=4581",
+   "keywords": [
+    "日本",
+    "火星任務基地"
+   ],
+   "highlight": [
+    "日本鳥取大學來訪，參觀火星任務基地"
+   ]
+  },
+  {
+   "src": "foodsci",
+   "src_label": "東海食科",
+   "id": 111,
+   "cid": "5",
+   "date": "2026-03-14",
+   "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=111&desktop=true",
+   "keywords": [
+    "發酵",
+    "金獎"
+   ],
+   "highlight": [
+    "本土酵母發酵咖啡，奪教育部金獎"
+   ]
+  },
+  {
+   "src": "thu",
+   "src_label": "東海大學",
+   "id": 20260310,
+   "cid": "",
+   "date": "2026-03-10",
+   "url": "https://tpitph.thu.edu.tw/",
+   "keywords": [
+    "AIoT",
+    "智慧監控"
+   ],
+   "highlight": [
+    "食品加工實作區導入 AIoT 智慧監控"
+   ]
+  },
+  {
+   "src": "foodsci",
+   "src_label": "東海食科",
+   "id": 105,
+   "cid": "5",
+   "date": "2026-01-18",
+   "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=105&desktop=true",
+   "keywords": [
+    "校友楷模",
+    "20%"
+   ],
+   "highlight": [
+    "校友楷模：讓薯片產能提升 20%"
+   ]
+  },
+  {
+   "src": "foodsci",
+   "src_label": "東海食科",
+   "id": 92,
+   "cid": "1",
+   "date": "2025-12-29",
+   "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=92&desktop=true",
+   "keywords": [
+    "龍眼花",
+    "腸道保健"
+   ],
+   "highlight": [
+    "龍眼花開發成腸道保健生技產品"
+   ]
+  },
+  {
+   "src": "foodsci",
+   "src_label": "東海食科",
+   "id": 70,
+   "cid": "5",
+   "date": "2025-12-12",
+   "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=70&desktop=true",
+   "keywords": [
+    "創新實務"
+   ],
+   "highlight": [
+    "食科生獲創新實務實作競賽獎"
+   ]
+  },
+  {
+   "src": "foodsci",
+   "src_label": "東海食科",
+   "id": 68,
+   "cid": "1",
+   "date": "2025-12-08",
+   "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=68&desktop=true",
+   "keywords": [
+    "質譜技術",
+    "食品安全"
+   ],
+   "highlight": [
+    "用質譜技術為食品安全把關"
+   ]
+  },
+  {
+   "src": "foodsci",
+   "src_label": "東海食科",
+   "id": 67,
+   "cid": "1",
+   "date": "2025-11-28",
+   "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=67&desktop=true",
+   "keywords": [
+    "AI",
+    "食品科學"
+   ],
+   "highlight": [
+    "AI 工具走進食品科學研究"
+   ]
+  },
+  {
+   "src": "foodsci",
+   "src_label": "東海食科",
+   "id": 21,
+   "cid": "5",
+   "date": "2024-12-11",
+   "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=21&desktop=true",
+   "keywords": [
+    "康普茶",
+    "食力創新"
+   ],
+   "highlight": [
+    "柳橙康普茶發泡錠，食力創新得獎"
+   ]
+  },
+  {
+   "src": "foodsci",
+   "src_label": "東海食科",
+   "id": 22,
+   "cid": "5",
+   "date": "2024-12-11",
+   "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=22&desktop=true",
+   "keywords": [
+    "紅豆威士忌",
+    "創新"
+   ],
+   "highlight": [
+    "紅豆威士忌《忌相思》創新得獎"
+   ]
+  }
+ ]
+}

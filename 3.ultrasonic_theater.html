@@ -266,6 +266,12 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
 @media(prefers-reduced-motion:reduce){
   .theater{opacity:.5}
 }
+@media (max-width:480px){
+  .eq{white-space:normal;font-size:clamp(.98rem,4.2vw,1.15rem);padding:14px 8px}
+  .eq .op,.eq .prop{white-space:nowrap}
+  .param-tbl th{width:30%;font-size:12px;padding:8px 6px;word-break:keep-all}
+  .param-tbl td{font-size:13px;padding:8px 6px}
+}
 </style>
 </head>
 <body>
@@ -912,5 +918,26 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
 })();
 </script>
 
+<!-- DESKTOP-LINK-GUARD v1: every link to foodsci.thu.edu.tw carries desktop=true, so the
+     official site never bounces the visitor back to this mobile site. This page never
+     redirects by itself. Checked in CI by scripts/check_desktop_links.py -->
+<script>
+(function(){
+  var HOST=/(^|\.)foodsci\.thu\.edu\.tw$/i;
+  function fix(a){
+    try{
+      var u=new URL(a.getAttribute('href'),location.href);
+      if(!HOST.test(u.hostname)) return;
+      if(u.searchParams.get('desktop')!=='true'){u.searchParams.set('desktop','true');a.href=u.toString();}
+    }catch(e){}
+  }
+  function all(){var l=document.querySelectorAll('a[href]');for(var i=0;i<l.length;i++)fix(l[i]);}
+  all();
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[href]'):null; if(a) fix(a);
+  },true);
+  document.addEventListener('DOMContentLoaded',all);
+})();
+</script>
 </body>
 </html>
