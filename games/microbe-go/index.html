@@ -19,66 +19,114 @@
 
 <main class="page">
   <section class="cover">
-    <p class="cover-kicker"><span class="cover-num">02</span>食品科學互動實驗室</p>
-    <h1>Microbe GO<br>微生物收集</h1>
-    <p class="cover-sub">原型第一版：先收一隻微生物。點一下麵包店，把包包 BUBU 帶回家。</p>
+    <p class="cover-kicker"><span class="cover-num">D</span>食品科學互動實驗室</p>
+    <h1>Microbe GO<br>食科萌菌收集</h1>
+    <p class="cover-sub">逛逛東海食科小鎮的五家店，答對一題就能收集一隻食品微生物，收齊五隻成為「萌菌研究員」！</p>
     <p class="cover-note">重新整理就重置，不存任何資料。</p>
   </section>
 
   <section class="progress" aria-live="polite">
     <span>收集進度</span>
-    <strong><span id="progress-count">0</span> / 1</strong>
-    <span class="progress-hint" id="progress-hint">還沒收集到任何微生物</span>
+    <strong><span id="progress-count">0</span> / 5</strong>
+    <span class="progress-dots" id="progress-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <button class="snd-btn" id="snd-btn" type="button" aria-pressed="true">🔊 音效開</button>
   </section>
 
   <section class="game-wrap">
     <div id="game"></div>
-    <p class="game-caption">點一下地圖上的麵包店。第一版只有一家店、一隻微生物。</p>
+    <p class="game-caption">點地圖上的店家，進店回答一題就能收集微生物。</p>
   </section>
 
   <section class="about">
-    <h2>這一版有什麼</h2>
+    <h2>五隻食品微生物</h2>
     <ul>
-      <li>一張小鎮地圖，一家麵包店。</li>
-      <li>一隻微生物：包包 BUBU，麵包酵母菌。</li>
-      <li>收集到之後會跳出卡片，卡片上有一個會慢慢轉的 3D BUBU。</li>
-      <li>其餘四隻微生物與四家店，等這一版確認後再加。</li>
-    </ul>
-    <h2>還沒做的事</h2>
-    <ul>
-      <li>正式美術圖，現在的圖都是程式畫的佔位圖。</li>
-      <li>首頁的 #games 區塊與導覽連結，那是另外一個修改，作法寫在 README。</li>
+      <li>麵包店：包包 BUBU，麵包酵母菌</li>
+      <li>便利商店：優優 YOYO，保加利亞乳桿菌（優酪乳）</li>
+      <li>台式小吃店：麴寶 KOJI，米麴菌（醬油）</li>
+      <li>夜市小吃攤：菜菜 PICKY，植物乳桿菌（發酵泡菜）</li>
+      <li>水果飲料店：醋寶 VIVI，醋酸菌（水果醋）</li>
     </ul>
   </section>
 </main>
+
+<!-- 問答 -->
+<div class="quiz-overlay" id="quiz-overlay" hidden>
+  <div class="quiz" role="dialog" aria-modal="true" aria-labelledby="quiz-q">
+    <p class="quiz-shop" id="quiz-shop">麵包店</p>
+    <h2 id="quiz-q">問題</h2>
+    <div class="quiz-opts" id="quiz-opts"></div>
+    <p class="quiz-msg" id="quiz-msg" aria-live="polite"></p>
+    <button class="quiz-leave" id="quiz-leave" type="button">先離開這家店</button>
+  </div>
+</div>
+
+<!-- 收集瞬間全螢幕特效 -->
+<div class="burst" id="burst" hidden aria-hidden="true">
+  <div class="burst-ring"></div>
+  <div class="burst-blob" id="burst-blob"><i class="be l"></i><i class="be r"></i></div>
+  <div class="burst-text" id="burst-text">GET!</div>
+</div>
 
 <!-- 收集卡片 -->
 <div class="card-overlay" id="card-overlay" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="card-name">
     <button class="card-close" id="card-close" aria-label="關閉卡片">×</button>
     <div class="card-turntable"><canvas id="turntable"></canvas></div>
-    <p class="card-id">NO. 01 / 麵包</p>
+    <p class="card-id" id="card-id">NO. 01 / 麵包</p>
     <h2 id="card-name">包包 BUBU</h2>
-    <p class="card-sci"><i>Saccharomyces cerevisiae</i></p>
-    <p class="card-fact">麵包酵母菌在麵團裡吃掉糖，產生二氧化碳，麵包就是被這些氣泡撐大的。沒有它，麵包發不起來。</p>
-    <p class="card-meta">收集地點：麵包店｜卡片上的 3D 模型用 Three.js 呈現，只在開卡片時載入。</p>
+    <p class="card-sci"><i id="card-sci">Saccharomyces cerevisiae</i> <span id="card-zh"></span></p>
+    <p class="card-fact" id="card-fact"></p>
     <button class="btn-primary" id="card-done">收進圖鑑</button>
   </div>
 </div>
 
-<!-- 完成提示 -->
-<div class="toast" id="toast" hidden>收集完成！第一版只有一隻，你已經全收了。</div>
+<!-- 收齊結算 -->
+<div class="finale" id="finale" hidden>
+  <div class="finale-card" role="dialog" aria-modal="true" aria-labelledby="finale-h">
+    <p class="finale-kicker">MICROBE GO · COMPLETE</p>
+    <h2 id="finale-h">東海食品科學<br>萌菌研究員</h2>
+    <div class="finale-team" id="finale-team"></div>
+    <p class="finale-text">五隻微生物都收齊了！麵包、優酪乳、醬油、泡菜、水果醋，背後都有微生物在工作，這就是食品科學的日常。</p>
+    <div class="finale-btns">
+      <button class="btn-primary" id="again-btn" type="button">再玩一次</button>
+      <a class="btn-ghost" href="../../index.html">回手機版首頁</a>
+      <a class="btn-ghost" href="https://foodsci.thu.edu.tw/?desktop=true" target="_blank" rel="noopener noreferrer">認識東海食科</a>
+    </div>
+  </div>
+</div>
 
 <nav class="bottomnav" aria-label="手機底部導覽">
   <a class="bottomnav-item" href="../../index.html"><span class="bottomnav-icon">⌂</span><span>首頁</span></a>
   <a class="bottomnav-item active" href="../../index.html#demos"><span class="bottomnav-icon">⚗</span><span>玩科學</span></a>
   <a class="bottomnav-item disabled" href="#" aria-disabled="true"><span class="bottomnav-icon">◈</span><span>探索科系</span></a>
   <a class="bottomnav-item disabled" href="#" aria-disabled="true"><span class="bottomnav-icon">▣</span><span>未來職涯</span></a>
-  <a class="bottomnav-item" href="https://foodsci.thu.edu.tw/"><span class="bottomnav-icon">↗</span><span>正式官網</span></a>
+  <a class="bottomnav-item" href="https://foodsci.thu.edu.tw/?desktop=true" target="_blank" rel="noopener noreferrer"><span class="bottomnav-icon">↗</span><span>正式官網</span></a>
 </nav>
 
 <script src="js/data.js"></script>
+<script src="js/sound.js"></script>
 <script src="js/turntable.js"></script>
 <script src="js/main.js"></script>
+<!-- DESKTOP-LINK-GUARD v1: every link to foodsci.thu.edu.tw carries desktop=true, so the
+     official site never bounces the visitor back to this mobile site. This page never
+     redirects by itself. Checked in CI by scripts/check_desktop_links.py -->
+<script>
+(function(){
+  var HOST=/(^|\.)foodsci\.thu\.edu\.tw$/i;
+  function fix(a){
+    try{
+      var u=new URL(a.getAttribute('href'),location.href);
+      if(!HOST.test(u.hostname)) return;
+      if(u.searchParams.get('desktop')!=='true'){u.searchParams.set('desktop','true');a.href=u.toString();}
+    }catch(e){}
+  }
+  function all(){var l=document.querySelectorAll('a[href]');for(var i=0;i<l.length;i++)fix(l[i]);}
+  all();
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[href]'):null; if(a) fix(a);
+  },true);
+  document.addEventListener('DOMContentLoaded',all);
+})();
+</script>
 </body>
 </html>
