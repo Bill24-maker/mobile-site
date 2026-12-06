@@ -1,0 +1,51 @@
+import { test, expect } from '@playwright/test'
+
+test('start, play, pause, settle and restart without console errors', async ({ page }) => {
+  const errors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('./')
+  await expect(page.locator('#start-screen')).toBeVisible()
+  await expect(page.locator('#renderer-note')).toContainText(/webgpu|webgl/i)
+  await page.locator('#short-btn').click()
+  await expect(page.locator('#hud')).toBeVisible()
+  await page.waitForTimeout(300)
+  const state = await page.evaluate(() => (window as any).__HEROES_DEBUG__.state())
+  expect(state.phase).toBe('playing')
+  expect(['webgpu', 'webgl']).toContain(state.renderer)
+  await page.keyboard.down('KeyW')
+  await page.waitForTimeout(120)
+  await page.keyboard.up('KeyW')
+  await page.keyboard.press('KeyJ')
+  await page.keyboard.press('Digit1')
+  await page.keyboard.press('Digit2')
+  await page.keyboard.press('Digit3')
+  await page.keyboard.press('Space')
+  await page.locator('#pause-btn').click()
+  await expect.poll(async () => page.evaluate(() => (window as any).__HEROES_DEBUG__.state().phase)).toBe('paused')
+  await page.locator('#pause-btn').click()
+  await expect.poll(async () => page.evaluate(() => (window as any).__HEROES_DEBUG__.state().phase)).toBe('playing')
+  const joystick = page.locator('#joystick')
+  if (await joystick.isVisible()) {
+    const box = await joystick.boundingBox()
+    if (box) {
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2)
+      await page.mouse.up()
+    }
+  }
+  const attack = page.locator('#btn-attack')
+  if (await attack.isVisible()) await attack.click()
+  await page.evaluate(() => (window as any).__HEROES_DEBUG__.win())
+  await expect(page.locator('#result-screen')).toBeVisible()
+  await expect(page.locator('#result-stats')).toContainText('平均FPS')
+  await expect(page.locator('#result-stats')).toContainText('P95')
+  await expect(page.locator('#home-link')).toHaveAttribute('href', '../../')
+  await page.locator('#restart-btn').click()
+  await expect(page.locator('#hud')).toBeVisible()
+  await expect.poll(async () => page.evaluate(() => (window as any).__HEROES_DEBUG__.state().phase)).toBe('playing')
+  expect(errors).toEqual([])
+})

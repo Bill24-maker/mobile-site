@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b1f2a" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>THU FOODVERSE｜冷凍庫突破戰 3D</title>
+    <script type="module" crossorigin src="./assets/index-D3uD55qE.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Eu5zFkIP.css">
+  </head>
+  <body>
+    <div id="app">
+      <div id="game-root" aria-label="3D game canvas container"></div>
+
+      <div id="hud" class="hidden">
+        <div class="hud-top">
+          <div class="vitals">
+            <div class="bar-wrap">
+              <div id="hp-fill" class="bar-fill hp"></div>
+              <span id="hp-text">HP 100/100</span>
+            </div>
+            <div class="bar-wrap">
+              <div id="energy-fill" class="bar-fill energy"></div>
+              <span id="energy-text">能量 0/100</span>
+            </div>
+          </div>
+          <div class="hud-stats">
+            <span id="timer">00:00</span>
+            <span id="wave">波次 0</span>
+            <span id="combo">連擊 0</span>
+            <span id="score">分數 0</span>
+          </div>
+          <div id="objective">目標：存活並擊敗頭目</div>
+          <div id="boss-bar-wrap" class="hidden">
+            <div id="boss-fill" class="bar-fill boss"></div>
+            <span id="boss-name">粗大冰晶</span>
+          </div>
+        </div>
+        <div class="hud-buttons">
+          <button id="pause-btn" type="button" aria-label="暫停">暫停</button>
+          <button id="mute-btn" type="button" aria-label="靜音">靜音</button>
+          <button id="quality-btn" type="button" aria-label="畫質">畫質</button>
+        </div>
+      </div>
+
+      <div id="start-screen">
+        <h1>冷凍庫突破戰 3D</h1>
+        <p class="subtitle">在蛋捲冰淇淋工廠與急速冷凍庫突破重圍</p>
+        <button id="start-btn" type="button">開始遊戲</button>
+        <button id="short-btn" type="button">90 秒測試局</button>
+        <div class="controls-text">
+          <p>WASD 移動｜Space 衝刺｜J 普攻｜1 火 2 冰 3 電｜R 全攻，P 暫停 M 靜音 Q 畫質</p>
+          <p class="rotate-hint">建議橫向螢幕操作，直立模式仍可使用。</p>
+          <p class="science-note">
+            冷凍主要抑制微生物生長，不等於殺菌；熱加工效果取決於時間、溫度與微生物種類。
+          </p>
+        </div>
+        <div id="renderer-note">正在判斷渲染器…</div>
+      </div>
+
+      <div id="result-screen" class="hidden">
+        <h2 id="result-title">結果</h2>
+        <div id="result-stats"></div>
+        <p id="science-tip"></p>
+        <button id="restart-btn" type="button">再來一局</button>
+        <a id="home-link" href="../../">返回主頁</a>
+      </div>
+
+      <div id="touch-controls">
+        <div id="joystick" aria-label="移動搖桿">
+          <div id="joystick-knob"></div>
+        </div>
+        <div class="touch-buttons">
+          <button id="btn-attack" type="button" data-action="attack">普攻</button>
+          <button id="btn-fire" type="button" data-action="fire">火</button>
+          <button id="btn-ice" type="button" data-action="ice">冰</button>
+          <button id="btn-electric" type="button" data-action="electric">電</button>
+          <button id="btn-dash" type="button" data-action="dash">衝刺</button>
+          <button id="btn-ultimate" type="button" data-action="ultimate">全攻</button>
+        </div>
+      </div>
+
+      <div id="ult-overlay" class="hidden">
+        <img id="ult-img" alt="" />
+        <div id="ult-caption"></div>
+      </div>
+
+      <div id="toast" class="hidden"></div>
+      <div id="damage-vignette" aria-hidden="true"></div>
+      <div id="speed-lines" aria-hidden="true"></div>
+    </div>
+
+  </body>
+</html>
