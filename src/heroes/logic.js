@@ -115,7 +115,7 @@ export class Game {
     this.io = io; this.halfW = 8.5; this.camX = 8; this.running = false; this.held = false; this.enemies = []; this.spores = []; this.heals = []; this.teles = []; this.timers = [];
     this.hero = { x: 2, face: 1, hp: HERO.hp, maxHp: HERO.hp, inv: 0, alive: true, act: null, comboIdx: 0, comboGap: 9, queued: false, moving: false, hitT: 9 };
     this.cd = { fire: 0, ice: 0, thunder: 0 }; this.input = { left: false, right: false, attack: false }; this.bag = []; this.lastUlt = null;
-    this.segIdx = 0; this.waveIdx = 0; this.waveT = 0; this.segState = 'fight'; this.gateDone = false; this.meter = 0; this.time = 0; this.kills = 0; this.bestCombo = 0; this.combo = 0; this.comboT = 0; this.ults = 0; this.retries = 0; this.scale = 1; this.stop = 0; this.slow = 0; this.seen = new Set(); this.tips = []; this.boss = null; this.ultBusy = 0;
+    this.segIdx = 0; this.waveIdx = 0; this.waveT = 0; this.segState = 'fight'; this.gateDone = false; this.meter = 0; this.time = 0; this.kills = 0; this.bestCombo = 0; this.combo = 0; this.comboT = 0; this.ults = 0; this.retries = 0; this.scale = 1; this.stop = 0; this.slow = 0; this.seen = new Set(); this.tips = []; this.boss = null; this.ultBusy = 0; this.want = null;
   }
   get heroUp() { return this.hero.alive && this.running; }
   alive(kind) { return this.enemies.filter((e) => !e.dead && (!kind || e.kind === kind)).length; }
@@ -160,10 +160,17 @@ export class Game {
     if (h.act) { if (h.act.kind === 'atk' && h.act.t > h.act.dur * 0.35) h.queued = true; return; }
     this.swing(h.comboGap < 0.45 ? (h.comboIdx + 1) % COMBO.length : 0);
   }
-  swing(i) { const h = this.hero, c = COMBO[i]; h.comboIdx = i; h.queued = false; h.act = { kind: 'atk', t: 0, dur: c.dur, hitAt: c.dur * 0.42, hit: false, combo: i, anim: c.anim }; this.io.swing(i); }
+  // a swing goes where the thumb points. With no direction held it turns to an enemy behind when nobody stands in front.
+  aim() {
+    const h = this.hero, dir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0); if (dir) { h.face = dir; return; }
+    const gap = (f) => Math.min(...this.enemies.filter((e) => !e.dead && e.y < 3.4 && (e.x - h.x) * f > -0.3).map((e) => Math.abs(e.x - h.x) - e.def.radius), 99);
+    if (gap(h.face) > 2.6 && gap(-h.face) < 2.2) h.face = -h.face;
+  }
+  swing(i) { this.aim(); const h = this.hero, c = COMBO[i]; h.comboIdx = i; h.queued = false; h.act = { kind: 'atk', t: 0, dur: c.dur, hitAt: c.dur * 0.42, hit: false, combo: i, anim: c.anim }; this.io.swing(i); }
   skill(k) {
-    const h = this.hero; if (!h.alive || !this.running || this.held || this.cd[k] > 0 || (h.act && h.act.kind !== 'atk')) return false;
-    const s = SKILLS[k]; h.act = { kind: k, t: 0, dur: s.dur, hitAt: s.dur * 0.38, hit: false, anim: s.anim }; this.cd[k] = s.cd; this.io.cast(k); return true;
+    const h = this.hero; if (!h.alive || !this.running || this.held || this.cd[k] > 0.3) return false;
+    if (this.cd[k] > 0 || (h.act && h.act.kind !== 'atk')) { this.want = { k, t: 0.65 }; return false; } // pressed a moment early: remember it
+    this.want = null; this.aim(); const s = SKILLS[k]; h.act = { kind: k, t: 0, dur: s.dur, hitAt: s.dur * 0.38, hit: false, anim: s.anim }; this.cd[k] = s.cd; this.io.cast(k); return true;
   }
   release(k) {
     const h = this.hero, f = h.face;
@@ -196,6 +203,11 @@ export class Game {
   }
   afterReal(t, f) { this.timers.push({ t, f, real: true }); }
 
+  // footwork while swinging: follow the thumb, or close the last bit of distance to a target just out of reach
+  step(dir) {
+    const h = this.hero; let near = 99; for (const e of this.enemies) if (!e.dead && e.y < 3.4 && (e.x - h.x) * h.face > 0) near = Math.min(near, Math.abs(e.x - h.x) - e.def.radius);
+    if (near > 1.5 && near < 3.4 && dir !== -h.face) return h.face * 4.2; return dir * (dir === h.face && near < 1 ? 0.4 : 1.8);
+  }
   bounds() {
     const s = SEGMENTS[this.segIdx]; if (this.segState === 'fight') return [s.x0 + 0.5, s.x1 - 0.5];
     const n = SEGMENTS[this.segIdx + 1]; if (!n) return [s.x0 + 0.5, s.x1 - 0.5];
@@ -231,7 +243,7 @@ export class Game {
   }
   win() { this.segState = 'won'; this.io.win(); this.afterReal(2.8, () => { this.running = false; this.io.result(this.stats()); }); }
   stats() { return { time: this.time, kills: this.kills, best: this.bestCombo, ults: this.ults, retries: this.retries, hp: Math.round(this.hero.hp), tips: this.tips.slice() }; }
-  clear() { for (const e of this.enemies) this.io.remove(e); this.enemies.length = 0; this.boss = null; for (const s of this.spores) this.io.removeSpore(s); this.spores.length = 0; for (const t of this.teles) this.io.removeTele(t); this.teles.length = 0; this.timers.length = 0; }
+  clear() { for (const e of this.enemies) this.io.remove(e); this.enemies.length = 0; this.boss = null; for (const s of this.spores) this.io.removeSpore(s); this.spores.length = 0; for (const t of this.teles) this.io.removeTele(t); this.teles.length = 0; this.timers.length = 0; this.want = null; }
   start() {
     this.clear(); for (const p of this.heals) this.io.removeHeal(p); this.heals.length = 0; const h = this.hero;
     Object.assign(h, { hp: h.maxHp, alive: true, inv: 1, act: null, x: 2, face: 1, hitT: 9 }); this.meter = this.kills = this.bestCombo = this.combo = this.ults = this.retries = this.time = 0; this.ultBusy = 0;
@@ -247,6 +259,7 @@ export class Game {
     for (let i = this.timers.length - 1; i >= 0; i--) { const t = this.timers[i]; t.t -= t.real ? real : dt; if (t.t <= 0) { this.timers.splice(i, 1); t.f(); } }
     for (const k in this.cd) this.cd[k] = Math.max(0, this.cd[k] - dt);
     const dir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0); if (this.input.attack) this.attack();
+    if (this.want) { const w = this.want; w.t -= dt; if (w.t <= 0) this.want = null; else if (this.cd[w.k] <= 0 && (!h.act || h.act.kind === 'atk')) this.skill(w.k); }
     h.moving = false;
     if (h.alive) {
       if (h.act) {
@@ -256,7 +269,8 @@ export class Game {
           if (a.kind === 'atk') { const c = COMBO[a.combo], x = h.x + h.face; let n = 0; for (const e of this.near(x, 1.15, false)) if ((e.x - h.x) * h.face > -0.5) { this.damage(e, c.dmg, 'phys', c.kb, c.heavy); n++; } this.io.strike(a.combo, n, c.heavy); }
           else if (a.kind !== 'ult') this.release(a.kind);
         }
-        if (a.kind === 'atk' && dir) h.x += dir * 1.2 * dt;
+        if (a.kind === 'atk') h.x += this.step(dir) * dt;
+        if (a.kind === 'atk' && a.hit && dir && !h.queued && !this.input.attack && a.t > a.dur * 0.7) a.t = a.dur; // walking on cuts the end of a swing
         if (a.t >= a.dur) { h.act = null; h.comboGap = 0; if (h.queued && a.kind === 'atk') this.swing((a.combo + 1) % COMBO.length); }
       } else if (this.segState !== 'gate' && dir) { h.face = dir; h.x += dir * HERO.speed * dt; h.moving = true; }
     }

@@ -33,7 +33,7 @@ body.tall.playing #game{height:calc(100vh - var(--pan));height:calc(100dvh - var
 @keyframes num{0%{opacity:1;transform:scale(1.9)}18%{transform:translate(calc(var(--dx)*.4),-20px) scale(1)}65%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-54px) scale(.92)}}
 
 /* head-up display */
-#hud{position:fixed;left:0;right:0;top:0;z-index:5;pointer-events:none;display:grid;grid-template-columns:minmax(150px,1fr) minmax(200px,1.5fr) minmax(150px,1fr);gap:18px;padding:calc(10px + var(--st)) calc(14px + var(--sr)) 0 calc(14px + var(--sl));text-shadow:0 1px 2px rgba(0,0,0,.55)}
+#hud{position:fixed;left:0;right:0;top:0;z-index:5;pointer-events:none;display:grid;grid-template-columns:minmax(150px,1fr) minmax(170px,1.5fr) minmax(min-content,1fr);gap:18px;padding:calc(10px + var(--st)) calc(14px + var(--sr)) 0 calc(14px + var(--sl));text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .who{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;font-weight:800;max-width:230px}
 .who b{font-size:25px;line-height:1;font-weight:900;font-stretch:80%;font-variant-numeric:tabular-nums}
 .bar{position:relative;height:11px;background:rgba(10,10,11,.72);overflow:hidden;box-shadow:0 0 0 2px #fff;margin-top:5px;max-width:230px}
@@ -59,7 +59,7 @@ body.tall.playing #game{height:calc(100vh - var(--pan));height:calc(100dvh - var
 #wave.on{animation:wv 2s ease}
 @keyframes wv{0%{opacity:0;transform:translateY(-6px)}12%,75%{opacity:1;transform:none}100%{opacity:0}}
 .tools{display:flex;justify-content:flex-end;gap:6px;pointer-events:auto}
-.tools button{width:44px;height:44px;display:grid;place-items:center;background:rgba(17,17,17,.62);text-shadow:none}
+.tools button{flex:none;width:44px;height:44px;display:grid;place-items:center;background:rgba(17,17,17,.62);text-shadow:none}
 .tools svg{width:22px;height:22px}
 .tools small{display:block;font-size:10px;line-height:1.1;font-weight:700}
 .tools b{font-size:15px;line-height:1.1;font-weight:900}
@@ -91,45 +91,61 @@ body.tall.playing #game{height:calc(100vh - var(--pan));height:calc(100dvh - var
 @keyframes ub{0%{clip-path:inset(48% 0 48% 0)}12%{clip-path:inset(0)}80%{clip-path:inset(0);transform:rotate(-5deg)}100%{clip-path:inset(0 0 0 100%);transform:rotate(-5deg) translateX(5%)}}
 @keyframes uc{0%{opacity:0;transform:scale(3.4) rotate(9deg)}13%{opacity:1;transform:none}100%{opacity:1;transform:none}}
 
-/* controls */
-#controls{position:fixed;left:0;right:0;bottom:0;z-index:7;pointer-events:none;padding:0 calc(16px + var(--sr)) calc(14px + var(--sb)) calc(16px + var(--sl));display:flex;justify-content:space-between;align-items:flex-end}
-.pad{pointer-events:auto;display:flex;width:186px;height:92px;background:rgba(17,17,17,.42);touch-action:none}
-.pad button{flex:1;display:grid;place-items:center;pointer-events:none;color:rgba(255,255,255,.92)}
+/* controls. Sideways the buttons form one low row under the feet of the fighters, so nothing covers the fight.
+   main.js lifts the picture until the ground line stands above --s, see lift(). */
+#controls{--a:clamp(76px,26vh,104px);--a:clamp(76px,26dvh,104px);--s:clamp(54px,18.5vh,70px);--s:clamp(54px,18.5dvh,70px);--u:var(--s);--low:max(10px,calc(var(--sb) - 8px));position:fixed;left:0;right:0;bottom:0;z-index:7;pointer-events:none;padding:0 calc(14px + var(--sr)) var(--low) calc(14px + var(--sl));display:flex;justify-content:space-between;align-items:flex-end}
+.pad{position:relative;pointer-events:auto;display:flex;width:clamp(148px,25vw,196px);height:calc(var(--s) + 6px);background:rgba(17,17,17,.5);touch-action:none}
+/* the thumb does not have to hit the drawn pad: most of the left side counts */
+.pad::before{content:"";position:absolute;left:-90px;right:-54px;top:-84px;bottom:-40px}
+.pad button{flex:1;display:grid;place-items:center;pointer-events:none;color:rgba(255,255,255,.95)}
 .pad button+button{border-left:2px solid rgba(255,255,255,.25)}
 .pad .down{background:#fff;color:#111}
-.pad svg{width:38px}
-.acts{position:relative;width:262px;height:196px}
-.acts button{position:absolute;pointer-events:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .08s}
+.pad svg{width:34px}
+.acts{position:relative;width:calc(var(--a) + var(--s)*3 + 26px);height:var(--a)}
+.acts button{position:absolute;z-index:1;pointer-events:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .08s}
 .acts .down{transform:scale(.9)}
 .acts small{font-size:10.5px;font-weight:800;line-height:1.1;margin-top:1px;white-space:nowrap}
-.atk{right:0;bottom:0;width:104px;height:104px;background:var(--r);box-shadow:inset 0 0 0 4px #fff}
-.atk svg{width:44px}.atk small{font-size:13px}
-.sk{width:68px;height:68px;background:var(--b);color:#fff;overflow:hidden;--k:0}
-.sk svg{width:29px}
+.acts .atk{z-index:0;right:0;bottom:0;width:var(--a);height:var(--a);background:var(--r);box-shadow:inset 0 0 0 4px #fff}
+.atk::after{content:"";position:absolute;inset:-6px -60px -40px -6px}
+.atk svg{width:42%}.atk small{font-size:13px}
+.sk{width:var(--s);height:var(--s);background:var(--b);color:#fff;overflow:hidden;--k:0}
+.sk svg{width:40%}
 .sk::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(8,8,9,.78) calc(var(--k)*1turn),transparent 0);opacity:0}
 .sk.cool::before{opacity:1}
 .sk em{position:absolute;font-style:normal;font-size:21px;font-weight:900;font-stretch:80%;font-variant-numeric:tabular-nums}
 .sk.cool svg,.sk.cool small{opacity:.25}
 .sk.pop{animation:pop .36s}
 @keyframes pop{40%{transform:scale(1.17)}}
-.fire{--b:#d9480a;right:114px;bottom:0}.ice{--b:#0b78c8;right:104px;bottom:76px}.thunder{--b:#3d3bd0;right:26px;bottom:114px}
-.ultb{right:190px;bottom:34px;width:72px;height:72px;color:#fff;--k:0;background:conic-gradient(var(--r) calc(var(--k)*1turn),#6a6a6c 0)}
-.ultb::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#111}
+.fire{--b:#d9480a;right:calc(var(--a) + 10px);bottom:0}.ice{--b:#0b78c8;right:calc(var(--a) + var(--s) + 18px);bottom:0}.thunder{--b:#3d3bd0;right:calc(var(--a) + var(--s)*2 + 26px);bottom:0}
+.ultb{right:calc((var(--a) - var(--u))/2);bottom:calc(var(--a) + 10px);width:var(--u);height:var(--u);color:#fff;--k:0;background:conic-gradient(var(--r) calc(var(--k)*1turn),#6a6a6c 0)}
+.ultb::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#111}
 .ultb b,.ultb span{position:relative;line-height:1.15}
-.ultb b{font-size:15px;font-weight:900}.ultb span{font-size:12px;font-variant-numeric:tabular-nums}
+.ultb b{font-size:calc(var(--u)*.225);font-weight:900}.ultb span{font-size:11.5px;font-variant-numeric:tabular-nums}
 .ultb.ready::before{background:var(--r)}
 .ultb.ready{box-shadow:0 0 0 4px #fff;animation:rd .55s ease-in-out infinite alternate}
 @keyframes rd{to{transform:scale(1.12)}}
 .cine #controls,.cine #hud{opacity:0;pointer-events:none;transition:opacity .3s}
 @media (hover:hover) and (pointer:fine){.pad{width:132px;height:62px}.pad svg{width:26px}}
 
+/* low landscape screen: phone held sideways with the browser bar on */
+@media (max-height:500px) and (min-aspect-ratio:95/100){
+  #hud{gap:16px;padding-top:calc(8px + var(--st))}
+  .who b{font-size:22px}.bar{height:10px}
+  #combo{margin-top:8px}#combo b{font-size:38px}
+  #bossBar{margin-top:9px}#bossBar span{display:none}.bar.boss{height:10px;margin-top:0}
+  #wave{margin-top:5px;font-size:12px;line-height:1.1}
+  #toast{left:calc(14px + var(--sl));right:calc(14px + var(--sr));top:calc(59px + var(--st));bottom:auto;width:max-content;max-width:min(620px,calc(100vw - 28px - var(--sl) - var(--sr)));font-size:12px;line-height:1.4;padding:4px 12px 5px;transform:translateY(-12px)}
+  #banner{top:calc(60px + var(--st));flex-direction:row;justify-content:center;align-items:stretch}#banner b{font-size:25px;padding:.1em .5em .16em}#banner span{order:0;display:grid;place-items:center;font-size:13px;padding:0 10px}#banner span:empty{display:none}
+  #go{right:calc(var(--sr) + 112px);top:34%}
+}
+
 /* upright phone: picture on top, controls on a black deck below */
-.tall #controls{height:var(--pan);background:#111;padding:22px calc(16px + var(--sr)) calc(18px + var(--sb)) calc(16px + var(--sl));align-items:center}
-.tall .pad{width:min(150px,37vw);height:132px;background:#2a2a2c}
+.tall #controls{--a:96px;--s:68px;--u:72px;height:var(--pan);background:#111;padding:22px calc(16px + var(--sr)) calc(18px + var(--sb)) calc(16px + var(--sl));align-items:center}
+.tall .pad{width:min(150px,37vw);height:132px;background:#2a2a2c}.tall .pad::before{left:-16px;right:-8px;top:-18px;bottom:-30px}.tall .pad svg{width:38px}
 .tall .acts{width:min(214px,56vw);height:206px;margin-right:-2px}
-.tall .atk{width:96px;height:96px}
+.tall .atk::after{inset:0 -16px -20px 0}
 .tall .fire{right:104px;bottom:0}.tall .ice{right:110px;bottom:76px}.tall .thunder{right:32px;bottom:110px;width:66px;height:66px}
-.tall .ultb{right:auto;left:0;top:-4px;bottom:auto}
+.tall .ultb{right:auto;left:0;top:-11px;bottom:auto}
 .tall #hud{grid-template-columns:1fr auto;gap:10px 14px}
 .tall #hud .mid{grid-column:1/-1;grid-row:2}
 .tall #hud .tools{grid-row:1;grid-column:2}
@@ -174,11 +190,46 @@ body.tall.playing #game{height:calc(100vh - var(--pan));height:calc(100dvh - var
 #endStats dt{font-size:12.5px;font-weight:700;color:#4a4a4a}
 #endStats dd{margin:0;font-size:27px;font-weight:900;font-stretch:84%;font-variant-numeric:tabular-nums}
 #endTips p{font-size:14px;line-height:1.7;font-weight:500;padding:9px 0;border-bottom:1px solid #d9d9d9}
-.tall #start{display:flex;align-items:flex-end}
-.tall #start .card{width:100%;min-height:0;padding:20px 22px calc(14px + var(--sb))}
+.tall #start{display:flex;align-items:flex-start}
+.tall #start .card{width:100%;min-height:0;margin-top:auto;padding:20px 22px calc(14px + var(--sb))}
 .tall #start .card{animation-name:su}
 @keyframes su{from{transform:translateY(100%)}}
 .tall .sheet h1{font-size:min(19vw,84px)}
 .tall #end h1{font-size:min(13vw,64px)}
 .tall .mini h1{font-size:34px}
 @media (prefers-reduced-motion:reduce){#start .card,#go,.ultb.ready,#combo.hit b{animation:none}}
+/* low landscape: the start button is on screen without scrolling, the reading follows below */
+@media (max-height:500px) and (min-aspect-ratio:95/100){
+  .card{padding-top:calc(12px + var(--st))}
+  #start .card{justify-content:flex-start;width:min(480px,60vw)}
+  #start .lead{order:1}#start .keys{order:2;margin-top:12px}#start .fine{order:3}#start .home{order:4}
+  .id{font-size:11.5px}.id b{width:36px;height:36px;font-size:25px}
+  .sheet h1{font-size:clamp(38px,17vh,64px);font-size:clamp(38px,17dvh,64px);margin:.2em 0 .1em -.04em}
+  .startrow{margin:10px 0 14px}
+  .mini .card{padding:14px 24px 8px}.mini h1{font-size:30px;margin-top:0}.mini .lead{font-size:13px}
+  .full .startrow{margin:12px 0}
+}
+
+/* small upright phone (or enlarged display setting): a lower deck in two rows leaves the fight more than half of the screen */
+@media (max-height:600px) and (max-aspect-ratio:95/100){
+  body.tall.playing{--pan:calc(176px + var(--sb))}
+  .tall #controls{--a:88px;--s:58px;--u:52px;padding-top:12px;padding-bottom:calc(12px + var(--sb));align-items:flex-end}
+  .tall .pad{width:min(150px,37vw);height:104px}
+  .tall .acts{width:158px;height:150px;margin-right:0}
+  .tall .atk{width:88px;height:88px}
+  .tall .fire{right:98px;bottom:0;width:60px;height:60px}
+  .tall .thunder{right:0;bottom:98px;width:52px;height:52px}.tall .ice{right:56px;bottom:98px;width:52px;height:52px}
+  .tall .ultb{left:auto;right:112px;top:auto;bottom:98px}
+  .tall .thunder small,.tall .ice small{font-size:10px;letter-spacing:-.03em}
+  .tall #hud{gap:6px 12px;padding-top:calc(8px + var(--st))}
+  .tall .tools button{width:40px;height:40px}.tall .tools{gap:4px}
+  .who{font-size:12px;white-space:nowrap}.who b{font-size:22px}
+  .tall #combo{top:100px}.tall #combo b{font-size:36px}
+  .tall #toast{bottom:calc(6px + var(--pan));font-size:12px;line-height:1.4;padding:4px 10px 5px}
+  .tall #banner{top:104px}.tall #banner b{font-size:30px}.tall #banner span{font-size:13px}
+  .tall #start .card{margin-top:max(150px,calc(100dvh - 330px));min-height:calc(100dvh - max(150px,calc(100dvh - 330px)));justify-content:flex-start;padding-top:14px}
+  #start .lead{order:1}#start .keys{order:2;margin-top:12px}#start .fine{order:3}#start .home{order:4}
+  body.tall:not(.playing) #game{height:max(154px,calc(100dvh - 326px))}#loadRow.done{display:none}
+  .tall #start h1{font-size:min(17vw,64px);margin:.16em 0 .1em -.04em}.tall #start .startrow{margin:10px 0 12px}
+  .tall #bossBar{margin-top:7px}#bossBar span{display:none}.bar.boss{height:10px;margin-top:0}
+}
