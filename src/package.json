@@ -1,0 +1,14 @@
+{
+  "name": "thu-foodsci-mobile-src",
+  "private": true,
+  "version": "6.0.0",
+  "type": "module",
+  "description": "東海食科手機版網站的動畫與遊戲原始碼。網站本身是靜態檔，不需要建置就能部署；只有改這個資料夾時才要重新打包。",
+  "scripts": {
+    "hero": "node heroes/tools/make-hero.mjs",
+    "build": "node build.mjs",
+    "test": "node --test heroes/tests/logic.test.mjs sonic/tests/bubble.test.mjs line/tests/line.test.mjs bread/tests/bread.test.mjs"
+  },
+  "dependencies": { "three": "0.188.0" },
+  "devDependencies": { "esbuild": "0.28.2", "meshoptimizer": "^1.0.0" }
+}
