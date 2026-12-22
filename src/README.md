@@ -13,6 +13,7 @@ npm test          # 食科英雄規則、空穴氣泡模型、輸送帶計分、
 | --- | --- | --- |
 | `shared/` | 共用材質、寫實冰材質、網格工具、環境光 | 併入 `assets/js/shared-*.js` |
 | `home/` | 首頁食品工廠 3D | `assets/js/line3d.js` |
+| `intro/` | 首頁進場特效：無人機衝破玻璃。`morph.js` 讓三張無人機照片連續轉換，`glass.js` 產生玻璃裂片，`main.js` 是走廊、飛行路線與繪圖 | `assets/js/intro.js` |
 | `bread/` | 遊戲 A 麵包科學模擬器。`model.js` 是發酵與烘焙公式，`view.js` 把照片依參數合成 | `assets/js/bread.js` |
 | `sonic/` | 遊戲 B 超聲波殺菌。`bubble.js` 是 Keller–Miksis 氣泡方程式 | `assets/js/sonic.js` |
 | `line/` | 遊戲 C 輸送帶品管。`logic.js` 是計分規則，`scene.js` 是不鏽鋼產線與機械手臂 | `games/mode-c/assets/line.js` |

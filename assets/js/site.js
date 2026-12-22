@@ -105,6 +105,23 @@
     s.innerHTML = h;
   })();
 
+  /* ── 進場特效：無人機衝破玻璃。播完、點一下、按 Esc 或 2.6 秒內載不完，都會回到首頁 ── */
+  var introEnd = (function () {
+    var box = $('#intro'), h = d.documentElement; if (!box || !window.THU_INTRO) return Promise.resolve();
+    return new Promise(function (ok) {
+      var over = false, play = null, hold = 0;
+      function open() { h.classList.remove('intro'); }
+      function end(fast) { if (over) return; over = true; clearTimeout(hold); if (play) play.stop(); open(); box.classList.toggle('bye', !!fast); removeEventListener('keydown', key); setTimeout(function () { h.classList.remove('intro-on'); box.remove(); ok(); }, fast ? 240 : 0); }
+      function key(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ' || e.key === 'Tab') end(true); }
+      box.addEventListener('click', function () { end(true); }); box.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false }); addEventListener('keydown', key);
+      hold = setTimeout(function () { end(true); }, 2600);
+      window.THU_INTRO.then(function (m) { return over ? null : m.mount(box, { dead: function () { return over; }, onOpen: open, onHit: function () { h.classList.add('hit'); setTimeout(function () { h.classList.remove('hit'); }, 420); } }); }).then(function (p) {
+        if (!p) return; if (over) { p.stop(); return; } play = p; clearTimeout(hold); try { localStorage.setItem('thu-intro', new Date().toDateString()); } catch (e) { /* private mode */ }
+        hold = setTimeout(function () { end(true); }, 9000); box.classList.add('playing'); p.play().then(function () { end(false); });
+      }).catch(function () { end(true); });
+    });
+  })();
+
   /* ── 首屏 3D 加工產線：頁面載入後才下載，先顯示同款靜態圖 ── */
   (function () {
     var host = $('#line'); if (!host || lite) return;
@@ -112,7 +129,7 @@
     if (!ok) return;
     function go() { import('./line3d.js').then(function (m) { m.mount(host); requestAnimationFrame(function () { requestAnimationFrame(function () { host.classList.add('live'); }); }); }).catch(function () {}); }
     function idle() { if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 300); }
-    if (d.readyState === 'complete') idle(); else addEventListener('load', idle);
+    introEnd.then(function () { if (d.readyState === 'complete') idle(); else addEventListener('load', idle); });
   })();
 
   /* ── 終端機背景字雨 ── */
