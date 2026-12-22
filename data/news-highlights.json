@@ -1,13 +1,74 @@
 {
- "version": "2026-12-04",
- "covers_until": "2026-12-04",
+ "version": "2026-12-22",
+ "covers_until": "2026-12-22",
  "maintained_by": "manual monthly update (Claude writes, Muse uploads)",
  "sources": [
   "https://foodsci.thu.edu.tw/web/news/list.php?desktop=true",
-  "https://www.thu.edu.tw/"
+  "https://www.thu.edu.tw/",
+  "https://thupr.thu.edu.tw/news4.php"
  ],
- "count": 15,
+ "count": 19,
  "items": [
+  {
+   "src": "thu",
+   "src_label": "東海大學",
+   "id": 4795,
+   "cid": "",
+   "date": "2026-12-01",
+   "url": "https://www.thu.edu.tw/web/news/detail.php?id=4795",
+   "keywords": [
+    "AI",
+    "無人機"
+   ],
+   "highlight": [
+    "東海食科生赴日研習深耕AI與無人機跨域實作"
+   ]
+  },
+  {
+   "src": "thu",
+   "src_label": "東海大學",
+   "id": 53362,
+   "cid": "",
+   "date": "2025-10-30",
+   "url": "https://thupr.thu.edu.tw/newsdetail.php?id=53362&c=60",
+   "keywords": [
+    "感測科技",
+    "智慧永續農業"
+   ],
+   "highlight": [
+    "以感測科技開啟智慧永續農業視野"
+   ]
+  },
+  {
+   "src": "thu",
+   "src_label": "東海大學",
+   "id": 53359,
+   "cid": "",
+   "date": "2025-10-28",
+   "url": "https://thupr.thu.edu.tw/newsdetail.php?id=53359&c=60",
+   "keywords": [
+    "北海道",
+    "清酒"
+   ],
+   "highlight": [
+    "北海道訪學，走進大學講堂與清酒廠"
+   ]
+  },
+  {
+   "src": "thu",
+   "src_label": "東海大學",
+   "id": 4795,
+   "cid": "",
+   "date": "2026-12-01",
+   "url": "https://www.thu.edu.tw/web/news/detail.php?id=4795",
+   "keywords": [
+    "梨花花粉",
+    "顯微影像"
+   ],
+   "highlight": [
+    "梨花花粉培養與顯微影像分析"
+   ]
+  },
   {
    "src": "foodsci",
    "src_label": "東海食科",

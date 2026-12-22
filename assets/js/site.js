@@ -132,7 +132,8 @@
   /* ── 終端機新聞跑馬燈：每月更新 data/news-highlights.json 即可 ── */
   (function () {
     var box = $('#terminal-lines'), win = box && box.closest('.terminal-body'); if (!box) return;
-    var visible = !hasIO, sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var SPEED = 1.3; // 1 = original pace, 1.3 = 30% faster
+    var visible = !hasIO, sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); }, pace = function (ms) { return sleep(ms / SPEED); };
     async function ready() { while (!visible || d.hidden) await sleep(400); }
     function link(it) {
       var fb = 'https://foodsci.thu.edu.tw/web/news/list.php?desktop=true';
@@ -163,10 +164,10 @@
         if (reduce) a.textContent = text;
         else {
           var s = d.createElement('span'), c = d.createElement('span'); c.className = 't-cursor'; c.textContent = '█'; a.appendChild(s); a.appendChild(c);
-          for (var ch of text) { await ready(); s.textContent += ch; await sleep(/[，。、；：]/.test(ch) ? 52 : 10 + Math.random() * 14); }
-          await sleep(120); c.remove();
+          for (var ch of text) { await ready(); s.textContent += ch; await pace(/[，。、；：]/.test(ch) ? 52 : 10 + Math.random() * 14); }
+          await pace(120); c.remove();
         }
-        await sleep(reduce ? 4000 : 450);
+        await pace(reduce ? 4000 : 450);
       }
     }
     if (hasIO) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.05 }).observe(win);
