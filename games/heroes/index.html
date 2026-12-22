@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="食科英雄">
 <meta name="description" content="東海大學食品科學系招生遊戲 E：食科英雄 冷凍庫突破戰，橫向動作遊戲。">
 <link rel="icon" href="data:,">
 <title>食科英雄 冷凍庫突破戰｜東海大學食品科學系</title>
 <link rel="preload" href="./assets/hero.bin" as="fetch" crossorigin>
-<link rel="stylesheet" href="./heroes.css">
-<script type="module" src="./assets/heroes.js"></script>
+<link rel="stylesheet" href="./heroes.css?v=611">
+<script type="module" src="./assets/heroes.js?v=611"></script>
 </head>
 <body>
 <canvas id="game" aria-label="遊戲畫面"></canvas>
@@ -64,7 +68,8 @@
     <p class="lead">細菌與失控的機器闖進蛋捲冰淇淋工廠。一路打到底，衝破急速冷凍庫大門，在冰原擊倒「粗大冰晶」。打中敵人會累積全攻擊能量，滿了就能放大絕。</p>
     <div class="startrow"><button id="btnStart" class="big" disabled>載入中…</button><div id="loadRow"><i><s id="loadFill"></s></i><span id="loadText">載入中 0%</span></div></div>
     <dl class="keys">
-      <div><dt>手機</dt><dd>左下滑動移動，右下攻擊、火冰電與全攻擊。橫放畫面更大，直向也能玩。</dd></div>
+      <div><dt>手機</dt><dd>左手按住畫面左側移動，往反方向滑一下就轉身。右手攻擊、放火冰電與全攻擊。橫放畫面更大，直向也能玩。</dd></div>
+      <div id="a2hs" hidden><dt>全螢幕</dt><dd>iPhone 請在瀏覽器按「分享」，選「加入主畫面」，再從主畫面開啟，網址列會消失，畫面更大。</dd></div>
       <div><dt>鍵盤</dt><dd>A D 或方向鍵移動，J 攻擊，1 2 3 放火冰電，K 或空白鍵全攻擊，P 暫停。</dd></div>
       <div><dt>小提示</dt><dd>細菌怕火（加熱殺菌），但李斯特菌不怕冷，冰凍對它效果很差。</dd></div>
     </dl>

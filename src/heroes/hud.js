@@ -3,6 +3,12 @@ const $ = (id) => document.getElementById(id);
 export const el = $;
 const mmss = (t) => { t = Math.floor(t); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
 export { mmss };
+const LOW = matchMedia('(max-height:500px) and (min-aspect-ratio:95/100), (max-height:600px) and (max-aspect-ratio:95/100)');
+// cut at punctuation, keep every line within n characters, never drop a word
+export function phrases(html, n) {
+  const len = (s) => s.replace(/<[^>]+>/g, '').length, out = ['']; for (const p of html.split(/(?<=。)/)) { if (len(p) <= n) { out.push(p); continue; } let l = ''; for (const c of p.split(/(?<=[，、；])/)) { if (l && len(l + c) > n) { out.push(l); l = ''; } l += c; } if (l) out.push(l); }
+  return out.filter((s) => s.trim());
+}
 
 export class Hud {
   constructor(calm) {
@@ -24,8 +30,9 @@ export class Hud {
   stage(s) { $('stageText').textContent = s; }
   banner(a, b, cls = '') { const q = $('banner'); q.hidden = false; q.className = ''; q.querySelector('b').textContent = a; q.querySelector('span').textContent = b || ''; void q.offsetWidth; q.className = 'on ' + cls; clearTimeout(this.bt); this.bt = setTimeout(() => { q.hidden = true; }, 2300); }
   wave(n, t) { const q = $('wave'); q.textContent = `第 ${n} 波，共 ${t} 波`; q.classList.remove('on'); void q.offsetWidth; q.classList.add('on'); }
-  tip(html) { this.tq.push(html); if (!this.ta) this.nextTip(); }
-  nextTip() { const q = $('toast'), h = this.tq.shift(); if (!h) { this.ta = 0; q.classList.remove('on'); return; } q.innerHTML = h; q.classList.add('on'); this.ta = setTimeout(() => { q.classList.remove('on'); this.ta = setTimeout(() => this.nextTip(), 320); }, 5200); }
+  // a low screen has room for one line above the fighters, or two below them when upright, so the text is shown phrase by phrase
+  tip(html) { this.tq.push(...(LOW.matches ? phrases(html.replace('新敵人登場　', ''), innerWidth > innerHeight ? Math.floor((Math.min(620, innerWidth - 124) - 30) / 12.2) : 45) : [html])); if (!this.ta) this.nextTip(); }
+  nextTip() { const q = $('toast'); if (!$('banner').hidden) { this.ta = setTimeout(() => this.nextTip(), 300); return; } const h = this.tq.shift(); if (!h) { this.ta = 0; q.classList.remove('on'); return; } q.innerHTML = h; q.classList.add('on'); const stay = LOW.matches ? 1500 + q.textContent.length * 62 : 5200; this.ta = setTimeout(() => { q.classList.remove('on'); this.ta = setTimeout(() => this.nextTip(), LOW.matches ? 240 : 320); }, stay); }
   go(b) { $('go').hidden = !b; }
   hurt() { const q = $('hurt'); q.classList.remove('on'); void q.offsetWidth; q.classList.add('on'); }
   flash(c = '#fff', o = 0.8) { if (this.calm) o *= 0.25; const q = $('flash'); q.style.background = c; q.style.setProperty('--o', o); q.classList.remove('on'); void q.offsetWidth; q.classList.add('on'); }
