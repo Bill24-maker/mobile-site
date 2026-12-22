@@ -392,6 +392,19 @@ a:active .go,a:hover .go{transform:translateX(6px)}
 
 /* 降級：低階手機或開啟省流量 */
 .lite .fd{position:relative;top:0}
+/* ═════ 進場特效：無人機衝破玻璃，src/intro/ ═════
+   程式還沒載入時先顯示同樣的暗色玻璃，畫布接手後看不出接縫。上下兩條選單一直露在外面，無人機蓋過去才像飛出螢幕 */
+#intro{display:none;position:fixed;inset:0;z-index:150;overflow:hidden;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.intro-on #intro{display:block}.intro-on{overflow:hidden}
+#intro::before,#intro::after{content:"";position:absolute;left:0;right:0;top:var(--top);bottom:var(--dock);background:#040506}
+#intro::after{background:linear-gradient(118deg,transparent 40%,rgba(226,240,246,.10) 46%,rgba(226,240,246,.10) 51%,transparent 57%,transparent 60%,rgba(226,240,246,.12) 61%,transparent 63%) no-repeat 100% 0/300% 100%;animation:isw 1.5s linear infinite}
+@keyframes isw{from{background-position:100% 0}to{background-position:0 0}}
+#intro.playing::before,#intro.playing::after{display:none}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#intro.bye{opacity:0;transition:opacity .22s}
+.intro .ht .ch i,.intro .ht-bar,.intro .hero-grid i,.intro .hu,.intro .line,.intro .play{animation-play-state:paused}
+.hit .top,.hit .dock{animation:ihit .4s linear}
+@keyframes ihit{0%,100%{transform:none}12%{transform:translate(-3px,3px)}28%{transform:translate(3px,-2px)}46%{transform:translate(-2px,1px)}68%{transform:translate(1px,-1px)}}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}

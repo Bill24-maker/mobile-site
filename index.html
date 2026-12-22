@@ -9,15 +9,31 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E30613'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='15' fill='%23fff' text-anchor='middle'%3ETh%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/thu-tc-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/thu-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=612">
+<link rel="stylesheet" href="assets/css/site.css?v=620">
 <script>
 /* 進場動畫要靠 site.js 觸發；4 秒內沒載到就直接顯示全部內容 */
 document.documentElement.classList.add('js');
 setTimeout(function(){if(!window.THU_READY)document.documentElement.classList.remove('js')},4000);
+/* 進場特效：同一支手機一天只播一次。從遊戲返回、減少動態、省流量模式都不播；網址加 ?intro=1 可強制重播，?intro=0 不播 */
+(function(){
+  var h=document.documentElement,q=(/[?&]intro=([01])/.exec(location.search)||[])[1],force=q==='1',m=function(s){return matchMedia(s).matches};
+  try{
+    if(q==='0'||!window.Promise)return;
+    if(!force){
+      var n=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},c=navigator.connection||{};
+      if(location.hash||n.type==='back_forward'||c.saveData||m('(prefers-reduced-motion:reduce)')||document.referrer.indexOf(location.origin+'/')===0&&/\/(games\/|2\.bread|3\.ultra)/.test(document.referrer)||localStorage.getItem('thu-intro')===new Date().toDateString())return;
+    }
+    if(!document.createElement('canvas').getContext('webgl2'))return;
+  }catch(e){return}
+  h.classList.add('intro','intro-on');
+  window.THU_INTRO=import('./assets/js/intro.js?v=620');
+  window.THU_INTRO.catch(function(){});
+})();
 </script>
 </head>
 <body>
 <a class="skip" href="#terminal">跳到主要內容</a>
+<div id="intro" aria-hidden="true"></div>
 
 <!-- ═════ 頂列 ═════ -->
 <header class="top" id="topbar">
@@ -385,7 +401,7 @@ setTimeout(function(){if(!window.THU_READY)document.documentElement.classList.re
 /* 終端機新聞備援資料：讀不到 data/news-highlights.json 時使用，內容與該檔同步 */
 window.NEWS_FALLBACK={version:'2026-12-22',items:[{"src": "thu", "src_label": "東海大學", "id": 4795, "date": "2026-12-01", "url": "https://www.thu.edu.tw/web/news/detail.php?id=4795", "keywords": ["AI", "無人機"], "highlight": ["東海食科生赴日研習深耕AI與無人機跨域實作"]}, {"src": "thu", "src_label": "東海大學", "id": 53362, "date": "2025-10-30", "url": "https://thupr.thu.edu.tw/newsdetail.php?id=53362&c=60", "keywords": ["感測科技", "智慧永續農業"], "highlight": ["以感測科技開啟智慧永續農業視野"]}, {"src": "thu", "src_label": "東海大學", "id": 53359, "date": "2025-10-28", "url": "https://thupr.thu.edu.tw/newsdetail.php?id=53359&c=60", "keywords": ["北海道", "清酒"], "highlight": ["北海道訪學，走進大學講堂與清酒廠"]}, {"src": "thu", "src_label": "東海大學", "id": 4795, "date": "2026-12-01", "url": "https://www.thu.edu.tw/web/news/detail.php?id=4795", "keywords": ["梨花花粉", "顯微影像"], "highlight": ["梨花花粉培養與顯微影像分析"]}, {"src": "foodsci", "src_label": "東海食科", "id": 120, "date": "2026-07-14", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=120&desktop=true", "keywords": ["生成式 AI", "冠軍"], "highlight": ["生成式 AI 助攻，食科奪 AI 競賽冠軍"]}, {"src": "thu", "src_label": "東海大學", "id": 2026040052, "date": "2026-04-22", "url": "https://tevent.thu.edu.tw/tEvent_front/tEvent.php?type=0&page=1&conference_code=2026040052", "keywords": ["精準營養"], "highlight": ["食科承辦教育部精準營養課程"]}, {"src": "thu", "src_label": "東海大學", "id": 20260420, "date": "2026-04-20", "url": "https://www.thu.edu.tw/", "keywords": ["AI", "永續"], "highlight": ["AI × 永續，東海三連霸天下公民獎"]}, {"src": "foodsci", "src_label": "東海食科", "id": 117, "date": "2026-04-18", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&id=117&desktop=true", "keywords": ["AI", "決策者"], "highlight": ["AI 是工具，食品科學家才是決策者"]}, {"src": "foodsci", "src_label": "東海食科", "id": 116, "date": "2026-04-18", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&id=116&desktop=true", "keywords": ["跨足", "營養"], "highlight": ["食品科學：跨足農業、化學與營養"]}, {"src": "thu", "src_label": "東海大學", "id": 4581, "date": "2026-03-26", "url": "https://www.thu.edu.tw/web/news/detail.php?cid=23&id=4581", "keywords": ["日本", "火星任務基地"], "highlight": ["日本鳥取大學來訪，參觀火星任務基地"]}, {"src": "foodsci", "src_label": "東海食科", "id": 111, "date": "2026-03-14", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=111&desktop=true", "keywords": ["發酵", "金獎"], "highlight": ["本土酵母發酵咖啡，奪教育部金獎"]}, {"src": "thu", "src_label": "東海大學", "id": 20260310, "date": "2026-03-10", "url": "https://tpitph.thu.edu.tw/", "keywords": ["AIoT", "智慧監控"], "highlight": ["食品加工實作區導入 AIoT 智慧監控"]}, {"src": "foodsci", "src_label": "東海食科", "id": 105, "date": "2026-01-18", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=105&desktop=true", "keywords": ["校友楷模", "20%"], "highlight": ["校友楷模：讓薯片產能提升 20%"]}, {"src": "foodsci", "src_label": "東海食科", "id": 92, "date": "2025-12-29", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=92&desktop=true", "keywords": ["龍眼花", "腸道保健"], "highlight": ["龍眼花開發成腸道保健生技產品"]}, {"src": "foodsci", "src_label": "東海食科", "id": 70, "date": "2025-12-12", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=70&desktop=true", "keywords": ["創新實務"], "highlight": ["食科生獲創新實務實作競賽獎"]}, {"src": "foodsci", "src_label": "東海食科", "id": 68, "date": "2025-12-08", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=68&desktop=true", "keywords": ["質譜技術", "食品安全"], "highlight": ["用質譜技術為食品安全把關"]}, {"src": "foodsci", "src_label": "東海食科", "id": 67, "date": "2025-11-28", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=67&desktop=true", "keywords": ["AI", "食品科學"], "highlight": ["AI 工具走進食品科學研究"]}, {"src": "foodsci", "src_label": "東海食科", "id": 21, "date": "2024-12-11", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=21&desktop=true", "keywords": ["康普茶", "食力創新"], "highlight": ["柳橙康普茶發泡錠，食力創新得獎"]}, {"src": "foodsci", "src_label": "東海食科", "id": 22, "date": "2024-12-11", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=22&desktop=true", "keywords": ["紅豆威士忌", "創新"], "highlight": ["紅豆威士忌《忌相思》創新得獎"]}]};
 </script>
-<script src="assets/js/site.js?v=612" defer></script>
+<script src="assets/js/site.js?v=620" defer></script>
 
 <!-- LOOP-NOTICE: if the official site keeps sending this tab back here, show a manual
      "open desktop version" bar. Display only; it never navigates on its own. -->
