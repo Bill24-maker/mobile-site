@@ -1,1567 +1,370 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>東海大學食品科學系｜Department of Food Science, Tunghai University</title>
 <meta name="description" content="東海大學食品科學系創系四十餘年，涵蓋食品科技、食品安全與 AI 智慧科技、食品產業管理三大領域。">
-<meta name="theme-color" content="#000000">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-
-<style>
-/* ═════════════════════════════════════════════════════════════
-   VIGNELLI × MÜLLER-BROCKMANN
-   White / Black / Swiss Red · Rigid grid · Helvetica-family sans
-   ═════════════════════════════════════════════════════════════ */
-:root{
-  --white:#FFFFFF;
-  --paper:#FAFAFA;
-  --fog:#F2F2F2;
-  --rule-lo:#E8E8E8;
-  --rule:#111111;
-  --black:#0A0A0A;
-  --ink:#111111;
-  --ink-2:#4A4A4A;
-  --ink-3:#8A8A8A;
-  --red:#E30613;          /* Swiss red / Vignelli red */
-  --red-dark:#B00410;
-
-  /* Terminal palette — preserved from v1 */
-  --term-bg:#060F1E;
-  --term-bg-outer:#0B1C32;
-  --term-gold:#C9A227;
-  --term-green:#3EE577;
-  --term-teal:#4DD0E1;
-  --term-white:#F5F5F5;
-  --term-muted:#6B7280;
-
-  --sans:'Inter','Helvetica Neue','Helvetica','Arial','Noto Sans TC','PingFang TC',sans-serif;
-  --tc:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
-  --mono:'Space Mono','Menlo','Courier New',monospace;
-
-  --touch:44px;
-  --gutter:20px;
-  --grid-max:1200px;
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{
-  background:var(--white);color:var(--ink);
-  font-family:var(--sans);font-size:16px;line-height:1.55;
-  min-height:100vh;overflow-x:hidden;padding-top:52px;
-  font-feature-settings:"ss01","cv11";
-  -webkit-font-smoothing:antialiased;
-}
-img,video{display:block;max-width:100%;height:auto}
-a{color:inherit;text-decoration:none}
-a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
-
-/* Utility */
-.mono{font-family:var(--mono);letter-spacing:.02em}
-.tc{font-family:var(--tc)}
-.rule{height:1px;background:var(--black);border:0;margin:0}
-.rule-thin{height:1px;background:var(--rule-lo);border:0;margin:0}
-
-/* Micro label — Swiss all-caps meta */
-.eyebrow{
-  font-family:var(--mono);font-size:11px;font-weight:400;
-  letter-spacing:.22em;text-transform:uppercase;
-  color:var(--ink);display:flex;align-items:center;gap:12px;
-}
-.eyebrow-red{color:var(--red)}
-.eyebrow .dot{width:8px;height:8px;background:var(--red);flex-shrink:0}
-.eyebrow .rulet{flex:1;height:1px;background:var(--black);max-width:60px}
-
-/* ═════ TOP BAR ═════ */
-.topbar{
-  position:fixed;top:0;left:0;right:0;z-index:100;
-  background:var(--white);
-  border-bottom:1px solid var(--black);
-  height:52px;
-  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0;
-}
-.brand{
-  padding-left:var(--gutter);
-  display:flex;align-items:center;gap:10px;
-  font-family:var(--sans);font-weight:900;font-size:14px;
-  letter-spacing:-.01em;color:var(--black);
-}
-.brand-mark{
-  width:22px;height:22px;background:var(--red);
-  display:grid;place-items:center;color:var(--white);
-  font-family:var(--sans);font-weight:900;font-size:11px;letter-spacing:0;
-}
-.brand-tc{font-family:var(--tc);font-weight:900;letter-spacing:.02em}
-.brand-en{
-  font-family:var(--mono);font-weight:400;font-size:10px;
-  letter-spacing:.14em;color:var(--ink-2);text-transform:uppercase;
-  margin-left:6px;padding-left:8px;border-left:1px solid var(--rule-lo);
-  display:none;
-}
-@media(min-width:520px){.brand-en{display:inline}}
-.tb-center{
-  font-family:var(--mono);font-size:10px;letter-spacing:.18em;
-  color:var(--ink-3);text-transform:uppercase;text-align:center;
-  display:none;
-}
-@media(min-width:768px){.tb-center{display:block}}
-.menu-btn{
-  min-width:52px;min-height:52px;
-  border-left:1px solid var(--black);
-  display:grid;place-items:center;
-  font-family:var(--mono);font-size:10px;
-  letter-spacing:.2em;text-transform:uppercase;color:var(--black);
-  background:var(--white);transition:background .15s,color .15s;
-}
-.menu-btn:hover{background:var(--black);color:var(--white)}
-.menu-btn .bars{display:inline-flex;flex-direction:column;gap:4px;margin-right:0}
-.menu-btn .bars i{display:block;width:16px;height:1.5px;background:currentColor;transition:transform .3s,opacity .3s}
-.menu-btn .lbl{display:none}
-@media(min-width:520px){
-  .menu-btn{padding:0 18px 0 14px;gap:10px;display:flex;align-items:center;justify-content:center}
-  .menu-btn .lbl{display:inline}
-}
-.menu-open .menu-btn{background:var(--red);color:var(--white);border-left-color:var(--red)}
-.menu-open .menu-btn .bars i:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
-.menu-open .menu-btn .bars i:nth-child(2){opacity:0}
-.menu-open .menu-btn .bars i:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
-
-/* Menu drawer */
-.menu{
-  position:fixed;top:52px;left:0;right:0;bottom:0;
-  background:var(--black);color:var(--white);
-  transform:translateY(-110%);transition:transform .4s cubic-bezier(.22,.61,.36,1);
-  z-index:99;padding:32px var(--gutter);
-  overflow-y:auto;
-}
-.menu-open .menu{transform:translateY(0)}
-.menu-col{margin-bottom:30px}
-.menu-col-lbl{
-  font-family:var(--mono);font-size:10px;letter-spacing:.24em;
-  text-transform:uppercase;color:var(--red);
-  padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.15);
-  margin-bottom:8px;display:flex;align-items:baseline;gap:10px;
-}
-.menu-col-lbl::before{content:attr(data-n);font-family:var(--sans);font-weight:900;font-size:20px;letter-spacing:-.02em;color:var(--white)}
-.menu-a{
-  display:flex;align-items:center;justify-content:space-between;
-  min-height:var(--touch);padding:8px 0;
-  color:var(--white);font-family:var(--tc);font-weight:500;font-size:16px;
-  letter-spacing:.02em;
-  border-bottom:1px solid rgba(255,255,255,.08);
-}
-.menu-a:last-child{border-bottom:none}
-.menu-a .ext{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.5);letter-spacing:.06em}
-.menu-a:hover{color:var(--red)}
-.menu-a:hover .ext{color:var(--red)}
-
-/* ═════ HERO ═════ */
-.hero{
-  position:relative;background:var(--white);
-  min-height:min(700px,100svh);
-  display:grid;grid-template-rows:1fr auto;
-  border-bottom:1px solid var(--black);
-  overflow:hidden;
-}
-.hero-photo{
-  position:absolute;inset:0;
-  background:url(assets/luce-chapel.jpg) center 30%/cover no-repeat;
-  filter:grayscale(1) contrast(1.05);
-  animation:heroZoom 14s cubic-bezier(.15,.6,.35,1) forwards;
-}
-@keyframes heroZoom{from{transform:scale(1.06)}to{transform:scale(1)}}
-.hero-veil{
-  position:absolute;inset:0;
-  background:
-    linear-gradient(180deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.85) 55%,rgba(255,255,255,.98) 100%);
-}
-.hero-content{
-  position:relative;z-index:2;
-  padding:64px var(--gutter) 24px;
-  display:flex;flex-direction:column;justify-content:flex-end;
-}
-.hero-eyebrow{margin-bottom:32px}
-.hero-eyebrow .dot{background:var(--red)}
-.hero-h1{
-  font-family:var(--tc);font-weight:900;
-  font-size:clamp(48px,15vw,120px);
-  color:var(--black);line-height:.92;
-  letter-spacing:-.045em;
-  margin-bottom:0;
-}
-.hero-h1 .l1,.hero-h1 .l2{display:block}
-.hero-h1 .redbar{
-  display:inline-block;width:.6em;height:.14em;
-  background:var(--red);
-  vertical-align:.05em;margin-left:.05em;
-}
-.hero-en{
-  font-family:var(--sans);font-weight:800;
-  font-size:clamp(14px,3.6vw,20px);
-  letter-spacing:.01em;color:var(--ink);
-  padding-top:14px;line-height:1.15;
-  border-top:1px solid var(--black);margin-top:22px;
-}
-.hero-en .divide{color:var(--red);padding:0 8px;font-weight:900}
-.hero-meta-row{
-  display:grid;grid-template-columns:1fr;
-  gap:20px;padding-top:28px;margin-top:28px;
-  border-top:1px solid var(--rule-lo);
-}
-@media(min-width:600px){.hero-meta-row{grid-template-columns:1fr 1fr 1fr}}
-.hero-meta-item .hm-lbl{
-  font-family:var(--mono);font-size:10px;letter-spacing:.2em;
-  color:var(--ink-3);text-transform:uppercase;
-  padding-bottom:6px;border-bottom:1px solid var(--rule-lo);margin-bottom:8px;
-}
-.hero-meta-item .hm-val{
-  font-family:var(--sans);font-weight:800;font-size:20px;
-  color:var(--black);letter-spacing:-.01em;line-height:1.15;
-}
-.hero-meta-item .hm-val .tc{font-family:var(--tc);font-weight:900;letter-spacing:.01em}
-.hero-meta-item .hm-note{
-  font-size:13px;color:var(--ink-2);margin-top:6px;line-height:1.5;
-}
-
-/* Hero action bar */
-.hero-action{
-  background:var(--black);color:var(--white);
-  padding:20px var(--gutter);
-  display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;
-  position:relative;z-index:2;
-}
-.ha-lbl{
-  font-family:var(--mono);font-size:10px;letter-spacing:.22em;
-  color:var(--red);text-transform:uppercase;
-}
-.ha-txt{
-  font-family:var(--tc);font-weight:500;font-size:14px;line-height:1.4;
-  color:var(--white);margin-top:2px;
-}
-.play-now{display:inline-flex;align-items:center;gap:10px;margin:18px 0 4px;min-height:48px;padding:0 20px;background:var(--black);color:var(--white);font-family:var(--tc);font-weight:900;font-size:16px;letter-spacing:.04em;border-left:6px solid var(--red);box-shadow:0 8px 22px rgba(0,0,0,.18)}
-.play-now .pn-dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:pnblink 1s steps(2) infinite}
-.play-now .pn-arr{font-family:var(--mono);color:var(--red)}
-.play-now:active{transform:translateY(1px)}
-@keyframes pnblink{50%{opacity:.2}}
-@media(prefers-reduced-motion:reduce){.play-now .pn-dot{animation:none}}
-.ha-cta{
-  display:inline-flex;align-items:center;gap:10px;
-  background:var(--red);color:var(--white);
-  padding:14px 22px;font-family:var(--sans);font-weight:800;
-  font-size:14px;letter-spacing:.06em;text-transform:uppercase;
-  min-height:var(--touch);
-  transition:background .15s;
-}
-.ha-cta:hover{background:var(--red-dark)}
-.ha-cta .arr{font-family:var(--mono);font-weight:700;font-size:16px}
-
-/* ═════ SECTION BASE ═════ */
-.sect{padding:64px var(--gutter);border-bottom:1px solid var(--black)}
-.sect-inner{max-width:var(--grid-max);margin:0 auto}
-.sect-black{background:var(--black);color:var(--white)}
-.sect-black .eyebrow{color:var(--white)}
-.sect-black .sect-h2{color:var(--white)}
-.sect-fog{background:var(--fog)}
-
-.sect-hdr{
-  display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:end;
-  margin-bottom:44px;padding-bottom:20px;border-bottom:1px solid currentColor;
-}
-.sect-num{
-  font-family:var(--sans);font-weight:900;
-  font-size:clamp(52px,15vw,96px);
-  line-height:.85;letter-spacing:-.06em;
-  color:var(--red);
-}
-.sect-hdr-body{padding-bottom:6px}
-.sect-hdr-body .eyebrow{margin-bottom:14px}
-.sect-h2{
-  font-family:var(--tc);font-weight:900;
-  font-size:clamp(28px,7vw,52px);
-  line-height:1.02;letter-spacing:-.02em;
-  color:var(--black);
-}
-.sect-lead{
-  font-family:var(--tc);font-size:15px;line-height:1.75;
-  color:var(--ink-2);max-width:640px;margin-top:20px;
-}
-.sect-black .sect-lead{color:rgba(255,255,255,.72)}
-
-/* ═════ TERMINAL SECTION (preserved from v1, restyled envelope) ═════ */
-.terminal-sect{
-  background:var(--black);color:var(--white);
-  padding:36px var(--gutter) 44px;
-  border-bottom:1px solid var(--black);
-  position:relative;overflow:hidden;
-}
-.terminal-sect .sect-inner{max-width:var(--grid-max);margin:0 auto;position:relative;z-index:2}
-.terminal-sect .eyebrow{color:var(--red)}
-.terminal-sect .eyebrow .rulet{background:var(--red)}
-.terminal-heading{
-  font-family:var(--tc);font-weight:900;
-  font-size:clamp(38px,10vw,72px);
-  line-height:.95;letter-spacing:-.03em;
-  margin:14px 0 22px;
-}
-.th-white{color:var(--white);display:block}
-.th-gold{color:var(--term-gold);display:block;margin-top:8px}
-.terminal-container{
-  background:var(--term-bg);
-  border:1px solid rgba(201,162,39,.35);
-  overflow:hidden;
-  box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 60px rgba(201,162,39,.08);
-  max-width:900px;margin:0 auto;
-}
-.terminal-titlebar{
-  background:rgba(201,162,39,.08);
-  border-bottom:1px solid rgba(201,162,39,.22);
-  padding:10px 14px;
-  display:flex;align-items:center;gap:6px;
-}
-.t-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-.t-dot:nth-child(1){background:#ff5f57}
-.t-dot:nth-child(2){background:#febc2e}
-.t-dot:nth-child(3){background:#28c840}
-.t-title{
-  font-family:var(--mono);font-size:10px;color:var(--term-gold);
-  margin-left:10px;letter-spacing:.06em;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.terminal-body{
-  padding:18px 20px;
-  font-family:var(--mono);font-size:13px;line-height:1.9;
-  position:relative;overflow:hidden;min-height:380px;
-}
-#matrix-rain{
-  position:absolute;top:0;left:0;width:100%;height:100%;
-  opacity:.08;pointer-events:none;z-index:0;
-}
-.terminal-lines{position:relative;z-index:1}
-.t-line{display:flex;align-items:flex-start;gap:6px;margin-bottom:2px}
-.t-line.cmd{color:var(--term-green)}
-.t-line.out{color:rgba(201,162,39,.78);padding-left:12px}
-.t-line.out-zh{color:rgba(201,162,39,.98);padding-left:12px;font-weight:700;font-family:var(--tc);letter-spacing:.02em}
-.t-line.success{color:var(--term-green);padding-left:12px}
-.t-line.warn{color:var(--term-gold);padding-left:12px}
-.t-line.dim{color:rgba(201,162,39,.4);padding-left:12px;font-size:12px}
-.t-prompt{color:var(--term-gold);flex-shrink:0}
-/* News marquee (terminal colors unchanged) */
-.terminal-body{height:calc(5 * 1.95 * min(16px,4.1vw) + 36px);min-height:0;padding:18px 18px}
-.terminal-lines{position:relative}
-.t-line.news-hl{display:block;font-size:min(16px,4.1vw);line-height:1.95;margin:0;padding-left:0;white-space:nowrap;overflow:hidden;min-height:1.95em}
-.news-hl a{color:inherit;text-decoration:none}
-.news-hl .prompt{color:currentColor;margin-right:.45em;opacity:.8}
-.t-line.out{display:block;word-break:break-word}
-.t-new{animation:tIn .35s ease-out}
-@keyframes tIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.news-hl .t-cursor{color:currentColor}
-.news-hl.c0{color:#FFE14A;text-shadow:0 0 10px rgba(255,225,74,.35)}
-.news-hl.c1{color:#E0B62E}
-.news-hl.c2{color:#3EE577;text-shadow:0 0 10px rgba(62,229,119,.28)}
-.news-hl .kw{color:inherit}
-.t-line.t-meta{display:block;padding-left:12px;margin:0 0 18px;font-family:var(--mono);font-size:11px;letter-spacing:.04em}
-.t-link{color:rgba(201,162,39,.62);text-decoration:underline dotted rgba(201,162,39,.45);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:var(--touch)}
-.t-link:active{opacity:.7}
-@media(min-width:900px){.terminal-body{padding:18px 26px}}
-.t-cursor{display:inline;color:var(--term-teal);animation:blink .8s step-end infinite;margin-left:1px}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
-.drone-row{
-  display:flex;align-items:center;gap:10px;
-  padding:10px 0;margin:4px 0;
-  border-top:1px solid rgba(201,162,39,.14);
-  border-bottom:1px solid rgba(201,162,39,.14);
-  opacity:0;transition:opacity .3s;
-}
-.drone-icon-anim{font-size:16px;animation:droneFly 3s ease-in-out infinite}
-@keyframes droneFly{0%,100%{transform:translateX(0) translateY(0)}25%{transform:translateX(5px) translateY(-3px)}75%{transform:translateX(-5px) translateY(2px)}}
-.drone-bar{flex:1;height:3px;background:rgba(201,162,39,.12);overflow:hidden}
-.drone-bar-fill{
-  height:100%;
-  background:linear-gradient(90deg,var(--term-green),var(--term-teal),var(--term-green));
-  background-size:200%;
-  animation:shimmer 2s linear infinite;
-  width:72%;
-}
-@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-
-/* ═════ HONOR ROLL ═════ */
-.honor-grid{display:grid;grid-template-columns:1fr;gap:0}
-.honor-card{
-  display:grid;grid-template-columns:1fr;
-  border:1px solid var(--black);
-  margin-bottom:32px;background:var(--white);
-  position:relative;
-}
-.honor-card:last-child{margin-bottom:0}
-.honor-photo{
-  position:relative;aspect-ratio:16/10;overflow:hidden;
-  border-bottom:1px solid var(--black);
-}
-.honor-photo img{width:100%;height:100%;object-fit:cover;display:block}
-.honor-photo-tag{
-  position:absolute;top:0;left:0;
-  background:var(--red);color:var(--white);
-  padding:8px 14px;
-  font-family:var(--mono);font-size:10px;font-weight:700;
-  letter-spacing:.22em;text-transform:uppercase;
-}
-.honor-body{padding:28px 24px}
-.honor-num{
-  font-family:var(--sans);font-weight:900;font-size:64px;
-  line-height:.85;letter-spacing:-.04em;color:var(--red);
-  margin-bottom:8px;
-}
-.honor-meta{
-  font-family:var(--mono);font-size:11px;letter-spacing:.14em;
-  color:var(--ink-3);text-transform:uppercase;
-  padding-bottom:12px;margin-bottom:14px;
-  border-bottom:1px solid var(--rule-lo);
-}
-.honor-title{
-  font-family:var(--tc);font-weight:900;
-  font-size:clamp(22px,5vw,32px);
-  line-height:1.2;letter-spacing:-.01em;
-  color:var(--black);margin-bottom:20px;
-}
-.honor-txt{
-  font-family:var(--tc);font-size:14.5px;line-height:1.9;
-  color:var(--ink);margin-bottom:16px;text-align:justify;
-  text-justify:inter-ideograph;
-}
-.honor-subhead{
-  font-family:var(--sans);font-weight:800;font-size:11px;
-  letter-spacing:.22em;text-transform:uppercase;color:var(--red);
-  padding:20px 0 10px;margin-top:12px;
-  border-top:1px solid var(--black);
-}
-.honor-subhead .tc{font-family:var(--tc);letter-spacing:.05em;font-weight:900;margin-left:8px}
-.honor-embed-img{
-  width:100%;border:1px solid var(--rule-lo);
-  aspect-ratio:16/9;object-fit:cover;
-  margin-bottom:16px;
-}
-.video-wrap{
-  position:relative;background:#000;
-  border:1px solid var(--black);margin-bottom:8px;
-}
-.video-wrap video{width:100%;display:block;background:#000;aspect-ratio:16/9;object-fit:cover}
-.video-mute{
-  position:absolute;bottom:10px;right:10px;
-  background:var(--white);color:var(--black);
-  padding:8px 12px;
-  font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;
-  display:flex;align-items:center;gap:6px;min-height:36px;
-  border:1px solid var(--black);
-}
-.video-cap{
-  font-family:var(--mono);font-size:10px;letter-spacing:.16em;
-  color:var(--ink-3);text-transform:uppercase;
-  padding:6px 0 20px;text-align:center;
-}
-.honor-more{
-  display:inline-flex;align-items:center;gap:10px;
-  padding:12px 18px;background:var(--black);color:var(--white);
-  font-family:var(--sans);font-weight:800;font-size:12px;
-  letter-spacing:.14em;text-transform:uppercase;
-  min-height:var(--touch);
-  transition:background .15s;
-}
-.honor-more:hover{background:var(--red)}
-
-@media(min-width:820px){
-  .honor-card{grid-template-columns:1fr 1fr}
-  .honor-card--reverse{grid-template-columns:1fr 1fr}
-  .honor-card--reverse .honor-photo{order:2}
-  .honor-photo{aspect-ratio:auto;height:100%;border-bottom:none;border-right:1px solid var(--black)}
-  .honor-card--reverse .honor-photo{border-right:none;border-left:1px solid var(--black)}
-  .honor-body{padding:40px 36px}
-}
-
-/* ═════ NEWS TIMELINE ═════ */
-.tl{list-style:none}
-.tl-item{
-  display:grid;grid-template-columns:64px 1fr auto;gap:16px;
-  padding:18px 0;border-bottom:1px solid var(--rule-lo);
-  align-items:baseline;
-}
-.tl-item:first-child{border-top:1px solid var(--black);padding-top:22px}
-.tl-item:last-child{border-bottom:1px solid var(--black)}
-.tl-item:hover{background:var(--fog);cursor:pointer}
-.tl-num{
-  font-family:var(--sans);font-weight:900;font-size:22px;
-  color:var(--black);letter-spacing:-.02em;line-height:1;
-}
-.tl-body{min-width:0}
-.tl-date{
-  font-family:var(--mono);font-size:10px;letter-spacing:.14em;
-  color:var(--red);text-transform:uppercase;margin-bottom:6px;
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-}
-.tl-cat{
-  color:var(--black);border:1px solid var(--black);
-  padding:2px 6px;font-weight:700;
-}
-.tl-title{
-  font-family:var(--tc);font-weight:700;font-size:15.5px;line-height:1.5;
-  color:var(--black);letter-spacing:-.005em;display:block;
-}
-.tl-title:hover{color:var(--red)}
-.tl-ext{
-  font-family:var(--mono);font-size:11px;color:var(--ink-3);
-  letter-spacing:.06em;flex-shrink:0;padding-left:8px;
-}
-.see-all{
-  display:inline-flex;align-items:center;gap:10px;margin-top:28px;
-  font-family:var(--sans);font-weight:800;font-size:12px;
-  letter-spacing:.16em;text-transform:uppercase;color:var(--black);
-  padding-bottom:4px;border-bottom:2px solid var(--red);
-}
-
-/* ═════ FIELDS (three pillars) ═════ */
-.fields-grid{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--black)}
-@media(min-width:720px){.fields-grid{grid-template-columns:repeat(3,1fr)}}
-.field{
-  padding:32px 24px;background:var(--white);
-  border-bottom:1px solid var(--black);
-  position:relative;
-}
-@media(min-width:720px){
-  .field{border-bottom:1px solid var(--black);border-right:1px solid var(--black)}
-  .field:last-child{border-right:none}
-}
-.field-num{
-  font-family:var(--sans);font-weight:900;font-size:72px;
-  line-height:.85;letter-spacing:-.06em;color:var(--red);
-  margin-bottom:20px;
-}
-.field-title{
-  font-family:var(--tc);font-weight:900;font-size:22px;
-  line-height:1.2;letter-spacing:-.005em;color:var(--black);
-  padding-bottom:14px;margin-bottom:14px;
-  border-bottom:1px solid var(--black);
-}
-.field-en{
-  font-family:var(--mono);font-size:10px;letter-spacing:.16em;
-  color:var(--red);text-transform:uppercase;
-  padding-bottom:12px;margin-bottom:12px;
-}
-.field p{color:var(--ink);font-size:14px;line-height:1.85}
-
-/* ═════ PHOTO ESSAY (40th anniversary Müller-Brockmann style grid) ═════ */
-.essay-hdr{
-  display:grid;grid-template-columns:1fr auto;gap:20px;
-  align-items:end;padding-bottom:24px;
-  border-bottom:1px solid var(--black);margin-bottom:32px;
-}
-.essay-hdr-l .eyebrow{margin-bottom:14px}
-.essay-hdr-l h2{
-  font-family:var(--tc);font-weight:900;
-  font-size:clamp(28px,7vw,52px);
-  line-height:1.02;letter-spacing:-.02em;
-}
-.essay-hdr-l h2 em{font-style:normal;color:var(--red);font-family:var(--sans);letter-spacing:-.04em}
-.essay-hdr-r{
-  font-family:var(--mono);font-size:10px;letter-spacing:.16em;
-  color:var(--ink-3);text-transform:uppercase;text-align:right;
-  padding-bottom:8px;
-}
-.essay-hdr-r .big{
-  display:block;font-family:var(--sans);font-weight:900;font-size:32px;
-  color:var(--black);letter-spacing:-.04em;line-height:.9;margin-bottom:4px;
-}
-
-.photo-grid{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
-}
-.photo{position:relative;overflow:hidden;background:var(--fog);border:1px solid var(--black)}
-.photo img{
-  width:100%;height:100%;object-fit:cover;display:block;
-  transition:transform .4s cubic-bezier(.22,.61,.36,1),filter .3s;
-}
-.photo:hover img{transform:scale(1.03);filter:brightness(1.05)}
-.photo::after{
-  content:attr(data-cap);
-  position:absolute;bottom:0;left:0;right:0;
-  padding:6px 8px;
-  background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.75) 100%);
-  color:var(--white);font-family:var(--mono);font-size:9px;
-  letter-spacing:.14em;text-transform:uppercase;
-  opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;
-  pointer-events:none;
-}
-.photo:hover::after,.photo:focus-within::after{opacity:1;transform:translateY(0)}
-
-/* Grid pattern: 10 photos in a rhythmic Müller-Brockmann layout */
-.photo-grid .photo{aspect-ratio:1/1}
-/* On mobile 2 cols */
-@media(max-width:519px){.photo-grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:520px) and (max-width:819px){.photo-grid{grid-template-columns:repeat(3,1fr)}}
-/* Rhythmic spans on wide */
-@media(min-width:820px){
-  .photo-grid{grid-template-columns:repeat(4,1fr);grid-auto-flow:dense}
-  .photo:nth-child(1){grid-column:span 2;grid-row:span 2}
-  .photo:nth-child(4){grid-column:span 2}
-  .photo:nth-child(7){grid-column:span 2}
-  .photo:nth-child(9){grid-row:span 2}
-  .photo:nth-child(1) img,.photo:nth-child(4) img,.photo:nth-child(7) img{aspect-ratio:auto}
-  .photo:nth-child(1){aspect-ratio:1/1}
-  .photo:nth-child(4),.photo:nth-child(7){aspect-ratio:2/1}
-  .photo:nth-child(9){aspect-ratio:1/2}
-}
-
-.essay-legend{
-  display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;
-  margin-top:24px;padding-top:20px;border-top:1px solid var(--black);
-  font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-2);
-}
-.essay-legend div span{color:var(--red);font-weight:700;margin-right:8px}
-@media(min-width:720px){.essay-legend{grid-template-columns:repeat(3,1fr)}}
-
-/* ═════ INTERACTIVE DEMOS (Vignelli blocks) ═════ */
-.demos-grid{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--black)}
-@media(min-width:720px){.demos-grid{grid-template-columns:1fr 1fr}}
-.demo{
-  display:block;padding:36px 26px;
-  border-bottom:1px solid var(--black);
-  position:relative;overflow:hidden;
-  transition:background .2s;
-}
-@media(min-width:720px){
-  .demo{border-right:1px solid var(--black)}
-  .demo:nth-child(2n){border-right:none}
-}
-.demo-a{background:var(--red);color:var(--white)}
-.demo-b,.demo-c,.demo-e{background:var(--black);color:var(--white)}
-.demo-d{background:var(--red);color:var(--white)}
-.demo-d:hover{background:var(--red-dark)}
-.demo-play{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;background:var(--white);color:var(--black);padding:3px 8px;margin-left:8px;vertical-align:middle}
-.demo:hover{transform:none}
-.demo-a:hover{background:var(--red-dark)}
-.demo-tag{
-  font-family:var(--mono);font-size:10px;letter-spacing:.22em;
-  text-transform:uppercase;color:var(--white);opacity:.75;margin-bottom:20px;
-  display:flex;align-items:center;gap:10px;
-}
-.demo-tag::before{content:'';width:14px;height:1px;background:currentColor}
-.demo-num{
-  font-family:var(--sans);font-weight:900;font-size:64px;line-height:.85;
-  letter-spacing:-.05em;color:var(--white);margin-bottom:12px;opacity:.9;
-}
-.demo-title{
-  font-family:var(--tc);font-weight:900;font-size:26px;line-height:1.2;
-  letter-spacing:-.01em;margin-bottom:12px;
-}
-.demo-desc{
-  font-family:var(--tc);font-size:14px;line-height:1.75;
-  color:rgba(255,255,255,.85);margin-bottom:24px;
-}
-.demo-more{
-  display:inline-flex;align-items:center;gap:10px;
-  font-family:var(--sans);font-weight:800;font-size:12px;
-  letter-spacing:.14em;text-transform:uppercase;
-  border-bottom:2px solid var(--white);padding-bottom:4px;
-}
-
-/* ═════ QUICK NAV ═════ */
-.nav-grid{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:0;
-  border:1px solid var(--black);
-}
-@media(min-width:720px){.nav-grid{grid-template-columns:repeat(3,1fr)}}
-.nav-link{
-  padding:24px 18px;
-  border-right:1px solid var(--black);border-bottom:1px solid var(--black);
-  display:flex;flex-direction:column;gap:6px;
-  background:var(--white);transition:background .15s,color .15s;
-  min-height:96px;justify-content:center;
-}
-.nav-link:hover{background:var(--black);color:var(--white)}
-.nav-link:hover .nav-tc{color:var(--white)}
-.nav-link:hover .nav-en{color:var(--red)}
-.nav-link:hover .nav-arr{color:var(--red)}
-/* Remove borders on last col/row */
-@media(min-width:720px){
-  .nav-link:nth-child(3n){border-right:none}
-  .nav-link:nth-last-child(-n+3){border-bottom:none}
-}
-@media(max-width:719px){
-  .nav-link:nth-child(2n){border-right:none}
-  .nav-link:nth-last-child(-n+2){border-bottom:none}
-}
-.nav-en{
-  font-family:var(--mono);font-size:10px;letter-spacing:.18em;
-  color:var(--red);text-transform:uppercase;font-weight:700;
-}
-.nav-tc{
-  font-family:var(--tc);font-weight:900;font-size:17px;
-  color:var(--black);letter-spacing:.01em;
-}
-.nav-arr{
-  font-family:var(--mono);font-size:12px;color:var(--ink-3);
-  align-self:flex-end;margin-top:auto;
-}
-
-/* ═════ SOCIAL ═════ */
-.social-list{display:grid;grid-template-columns:1fr;gap:0;border:1px solid var(--black)}
-.social-link{
-  display:grid;grid-template-columns:52px 1fr auto;gap:0;align-items:stretch;
-  border-bottom:1px solid var(--black);
-  background:var(--white);transition:background .15s;
-}
-.social-link:last-child{border-bottom:none}
-.social-link:hover{background:var(--fog)}
-.social-ic{
-  background:var(--black);color:var(--white);
-  display:grid;place-items:center;
-  font-family:var(--sans);font-weight:900;font-size:13px;letter-spacing:.05em;
-}
-.social-link:hover .social-ic{background:var(--red)}
-.social-body{padding:14px 18px}
-.social-name{
-  font-family:var(--tc);font-weight:700;font-size:14.5px;
-  color:var(--black);letter-spacing:.005em;line-height:1.35;
-}
-.social-handle{
-  font-family:var(--mono);font-size:11px;color:var(--ink-3);
-  letter-spacing:.05em;margin-top:2px;
-}
-.social-arr{
-  padding:0 20px;display:grid;place-items:center;
-  font-family:var(--mono);font-size:14px;color:var(--ink-2);
-}
-
-/* ═════ FOOTER ═════ */
-.foot{background:var(--black);color:var(--white);padding:56px var(--gutter) 32px}
-.foot-inner{max-width:var(--grid-max);margin:0 auto}
-.foot-mark-row{
-  display:grid;grid-template-columns:1fr;gap:24px;
-  padding-bottom:28px;border-bottom:1px solid rgba(255,255,255,.15);
-  margin-bottom:32px;
-}
-@media(min-width:720px){.foot-mark-row{grid-template-columns:auto 1fr;align-items:end}}
-.foot-mark{
-  display:flex;align-items:center;gap:14px;
-}
-.foot-mark-crest{
-  width:56px;height:56px;background:var(--red);
-  display:grid;place-items:center;color:var(--white);
-  font-family:var(--sans);font-weight:900;font-size:20px;
-}
-.foot-name{font-family:var(--tc);font-weight:900;font-size:22px;letter-spacing:.01em}
-.foot-en{
-  font-family:var(--sans);font-weight:800;font-size:13px;
-  letter-spacing:.02em;color:rgba(255,255,255,.65);margin-top:4px;
-}
-.foot-est{
-  font-family:var(--mono);font-size:11px;letter-spacing:.22em;
-  color:var(--red);text-transform:uppercase;
-}
-.contact{
-  display:grid;grid-template-columns:1fr;gap:0;
-  margin-bottom:32px;
-}
-@media(min-width:720px){.contact{grid-template-columns:1fr 1fr}}
-.contact-item{
-  padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1);
-  display:grid;grid-template-columns:60px 1fr;gap:16px;align-items:baseline;
-}
-.contact-lbl{
-  font-family:var(--mono);font-size:10px;letter-spacing:.18em;
-  color:var(--red);text-transform:uppercase;
-}
-.contact-val{color:rgba(255,255,255,.9);font-size:14px;line-height:1.6}
-.contact-val a{color:var(--white);border-bottom:1px dotted rgba(255,255,255,.4)}
-.foot-notice{
-  background:rgba(255,255,255,.06);border-left:3px solid var(--red);
-  padding:14px 16px;font-size:13px;line-height:1.75;
-  color:rgba(255,255,255,.75);margin-bottom:24px;
-}
-.foot-notice a{color:var(--red);font-weight:700}
-.foot-bot{
-  display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;
-  padding-top:16px;border-top:1px solid rgba(255,255,255,.1);
-  font-family:var(--mono);font-size:10px;letter-spacing:.14em;
-  color:rgba(255,255,255,.55);text-transform:uppercase;
-}
-
-/* ═════ REVEAL ═════ */
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.22,.61,.36,1),transform .8s cubic-bezier(.22,.61,.36,1)}
-.reveal.in{opacity:1;transform:translateY(0)}
-
-/* Motion safety */
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-  .hero-photo{transform:none}
-}
-
-/* Desktop scale-up */
-@media(min-width:900px){
-  body{padding-top:60px}
-  .topbar{height:60px}
-  .menu{top:60px}
-  .hero-content{padding:100px 40px 40px}
-  .hero-action{padding:28px 40px}
-  .sect{padding:96px 40px}
-  .terminal-sect{padding:56px 40px 64px}
-  .foot{padding:80px 40px 40px}
-}
-#loop-note{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:var(--black);color:var(--white);border-left:4px solid var(--red);padding:12px 14px;display:flex;gap:12px;align-items:center;font-family:var(--tc);font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-#loop-note[hidden]{display:none}
-#loop-note a{color:var(--white);font-weight:700;border-bottom:2px solid var(--red);white-space:nowrap}
-#loop-note button{margin-left:auto;background:none;border:0;color:var(--white);font-size:16px;min-width:var(--touch);min-height:var(--touch)}
-</style>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E30613'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='15' fill='%23fff' text-anchor='middle'%3ETh%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/thu-tc-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/thu-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script>
+/* 進場動畫要靠 site.js 觸發；4 秒內沒載到就直接顯示全部內容 */
+document.documentElement.classList.add('js');
+setTimeout(function(){if(!window.THU_READY)document.documentElement.classList.remove('js')},4000);
+</script>
 </head>
 <body>
+<a class="skip" href="#terminal">跳到主要內容</a>
 
-<!-- ═════ TOP BAR ═════ -->
-<header class="topbar">
-  <a href="#top" class="brand" aria-label="回到頂部">
-    <span class="brand-mark" aria-hidden="true">Th</span>
-    <span class="brand-tc">東海食科系</span>
-    <span class="brand-en">Dept. of Food Science</span>
-  </a>
-  <div class="tb-center">MOBILE · GATEWAY · V3</div>
-  <button class="menu-btn" onclick="toggleMenu()" aria-label="開啟選單" aria-expanded="false">
-    <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="lbl">Menu</span>
-  </button>
+<!-- ═════ 頂列 ═════ -->
+<header class="top" id="topbar">
+  <a href="#top" class="brand" aria-label="東海食科系，回到頂部"><span class="mark" aria-hidden="true">Th</span><span>東海食科系</span></a>
+  <span class="here" id="here" aria-hidden="true"></span>
+  <button class="mbtn" id="mbtn" type="button" aria-expanded="false" aria-controls="menu"><span class="mbtn-t">選單</span><span class="mbtn-i" aria-hidden="true"><i></i><i></i></span></button>
+  <span class="prog" aria-hidden="true"><i id="prog"></i></span>
 </header>
 
-<nav class="menu" id="menu" aria-label="快速導覽">
-  <div class="menu-col">
-    <div class="menu-col-lbl" data-n="01">本頁區塊</div>
-    <a class="menu-a" href="#honor" onclick="toggleMenu()">系所榮譽榜<span class="ext">↓</span></a>
-    <a class="menu-a" href="#terminal" onclick="toggleMenu()">食品 AI 實驗室 · 即時終端<span class="ext">↓</span></a>
-    <a class="menu-a" href="#news" onclick="toggleMenu()">最新消息<span class="ext">↓</span></a>
-    <a class="menu-a" href="#fields" onclick="toggleMenu()">三大核心領域<span class="ext">↓</span></a>
-    <a class="menu-a" href="#essay" onclick="toggleMenu()">四十週年 · 影像紀事<span class="ext">↓</span></a>
-    <a class="menu-a" href="#demos" onclick="toggleMenu()">互動教學示範<span class="ext">↓</span></a>
-    <a class="menu-a" href="#nav" onclick="toggleMenu()">官網快速導覽<span class="ext">↓</span></a>
-    <a class="menu-a" href="#social" onclick="toggleMenu()">官方社群<span class="ext">↓</span></a>
-  </div>
-  <div class="menu-col">
-    <div class="menu-col-lbl" data-n="02">前往官方網站</div>
-    <a class="menu-a" href="https://foodsci.thu.edu.tw/?desktop=true" target="_blank" rel="noopener noreferrer">系所首頁<span class="ext">↗</span></a>
-    <a class="menu-a" href="https://foodsci.thu.edu.tw/web/admissions/list.php?desktop=true" target="_blank" rel="noopener noreferrer">招生資訊<span class="ext">↗</span></a>
-    <a class="menu-a" href="https://foodsci.thu.edu.tw/web/teacher/list.php?desktop=true" target="_blank" rel="noopener noreferrer">師資成員<span class="ext">↗</span></a>
-    <a class="menu-a" href="https://foodsci.thu.edu.tw/web/news/list.php?desktop=true" target="_blank" rel="noopener noreferrer">訊息公告<span class="ext">↗</span></a>
-    <a class="menu-a" href="https://www.thu.edu.tw" target="_blank" rel="noopener noreferrer">東海大學首頁<span class="ext">↗</span></a>
+<!-- ═════ 選單：編號與頁面區塊一一對應 ═════ -->
+<nav class="menu" id="menu" aria-label="網站選單" hidden>
+  <div class="menu-in">
+    <h2 class="menu-h">本頁區塊</h2>
+    <ol class="menu-l">
+      <li><a class="mn" href="#terminal"><b>01</b><span>即時動態</span></a></li>
+      <li><a class="mn" href="#honor"><b>02</b><span>系所近期獲獎</span></a></li>
+      <li><a class="mn" href="#news"><b>03</b><span>最新消息</span></a></li>
+      <li><a class="mn" href="#fields"><b>04</b><span>三大核心領域</span></a></li>
+      <li><a class="mn" href="#essay"><b>05</b><span>四十週年影像紀事</span></a></li>
+      <li><a class="mn" href="#demos"><b>06</b><span>互動教學與小遊戲</span></a></li>
+      <li><a class="mn" href="#nav"><b>07</b><span>官網快速導覽</span></a></li>
+      <li><a class="mn" href="#social"><b>08</b><span>官方社群</span></a></li>
+      </ol>
+    <h2 class="menu-h">前往官方網站</h2>
+    <ul class="menu-x">
+      <li><a class="mx" href="https://foodsci.thu.edu.tw/?desktop=true" target="_blank" rel="noopener noreferrer">系所首頁<i aria-hidden="true">↗</i></a></li>
+      <li><a class="mx" href="https://foodsci.thu.edu.tw/web/admissions/list.php?desktop=true" target="_blank" rel="noopener noreferrer">招生資訊<i aria-hidden="true">↗</i></a></li>
+      <li><a class="mx" href="https://foodsci.thu.edu.tw/web/teacher/list.php?desktop=true" target="_blank" rel="noopener noreferrer">師資成員<i aria-hidden="true">↗</i></a></li>
+      <li><a class="mx" href="https://foodsci.thu.edu.tw/web/news/list.php?desktop=true" target="_blank" rel="noopener noreferrer">訊息公告<i aria-hidden="true">↗</i></a></li>
+      <li><a class="mx" href="https://www.thu.edu.tw" target="_blank" rel="noopener noreferrer">東海大學首頁<i aria-hidden="true">↗</i></a></li>
+      </ul>
   </div>
 </nav>
 
-<!-- ═════ HERO ═════ -->
-<section class="hero" id="top" aria-label="首頁">
-  <div class="hero-photo" role="presentation"></div>
-  <div class="hero-veil" aria-hidden="true"></div>
+<main>
+<!-- ═════ 首屏 ═════ -->
+<section class="hero" id="top" aria-labelledby="h-top">
+  <div class="hero-grid" aria-hidden="true"><i></i></div>
+  <h1 id="h-top" class="ht" aria-label="食品科學系"><span class="ch" style="--i:0"><i>食</i></span><span class="ch" style="--i:1"><i>品</i></span><span class="ch" style="--i:2"><i>科</i></span><span class="ch" style="--i:3"><i>學</i></span><span class="ch" style="--i:4"><i>系</i></span><span class="ht-bar" aria-hidden="true"></span></h1>
+  <p class="hu"><b>東海大學</b><span lang="en">Tunghai <br>University</span></p>
+  <div class="line" id="line" role="img" aria-label="多種蔬菜進料後，經清洗、切割、加熱、攪拌、充填紙盒、封頂與旋蓋的全自動食品加工產線動畫"><img src="assets/img/line.webp" alt="" width="640" height="1360" fetchpriority="high" decoding="async"></div>
+  <a class="play" href="#demos"><span class="play-t">立刻玩食科小遊戲</span><span class="play-s">麵包、殺菌、品管、萌菌、英雄，共五款</span><i class="go" aria-hidden="true"></i></a>
+</section>
 
-  <div class="hero-content">
-    <div class="eyebrow hero-eyebrow">
-      <span class="dot"></span>
-      <span>TUNGHAI UNIVERSITY · 創系四十餘年</span>
-      <span class="rulet"></span>
-    </div>
-    <h1 class="hero-h1">
-      <span class="l1">食品科學系<span class="redbar"></span></span>
-    </h1>
-    <div class="hero-en">Department<span class="divide">/</span>of<span class="divide">/</span>Food Science</div>
-    <a class="play-now" href="#demos"><span class="pn-dot" aria-hidden="true"></span>立刻玩食科小遊戲<span class="pn-arr" aria-hidden="true">→</span></a>
+<section class="facts" aria-label="系所概況">
+  <p class="hen" lang="en" data-rv><span><i>Department</i></span><span><i>of Food</i></span><span><i>Science</i></span></p>
+  <dl>
+    <div data-rv><dt>創系<span lang="en">Founded</span></dt><dd><b>創系四十餘年</b><small>東海大學農業暨健康學院</small></dd></div>
+    <div data-rv><dt>專業<span lang="en">Focus</span></dt><dd><b>科技／安全／管理</b><small>三大專業領域整合</small></dd></div>
+  </dl>
+  <a class="site" href="https://foodsci.thu.edu.tw/?desktop=true" target="_blank" rel="noopener noreferrer" data-rv><span><b>進入官網</b><small>foodsci.thu.edu.tw，於新分頁開啟</small></span><i class="go" aria-hidden="true"></i></a>
+</section>
 
-    <div class="hero-meta-row">
-      <div class="hero-meta-item">
-        <div class="hm-lbl">Founded</div>
-        <div class="hm-val"><span class="tc">創系四十餘年</span></div>
-        <div class="hm-note">東海大學農業暨健康學院</div>
-      </div>
-      <div class="hero-meta-item">
-        <div class="hm-lbl">Focus</div>
-        <div class="hm-val"><span class="tc">科技／安全／管理</span></div>
-        <div class="hm-note">三大專業領域整合</div>
-      </div>
-      <div class="hero-meta-item">
-        <div class="hm-lbl">Awards 2025-26</div>
-        <div class="hm-val">02<span style="color:var(--red)">.</span> <span style="font-size:14px;color:var(--ink-2);font-weight:500;font-family:var(--mono);letter-spacing:.05em">GOLD × 1 / CHAMPION × 1</span></div>
-        <div class="hm-note">全國性競賽近期獎項</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="hero-action">
-    <div>
-      <div class="ha-lbl">Official Website</div>
-      <div class="ha-txt">foodsci.thu.edu.tw · 於新分頁開啟</div>
-    </div>
-    <a class="ha-cta" href="https://foodsci.thu.edu.tw/?desktop=true" target="_blank" rel="noopener noreferrer">
-      進入官網
-      <span class="arr" aria-hidden="true">→</span>
-    </a>
+<!-- ═════ 01 即時動態 ═════ -->
+<section class="sec blk" id="terminal" data-no="01" data-t="即時動態">
+  <div class="in">
+    <header class="sh sh-term" data-rv>
+      <span class="sh-no" aria-hidden="true"><i>01</i></span>
+      <h2><span class="vh">01 </span><span class="ln"><i>食品 AI 實驗室</i></span><span class="ln"><i>正在運行</i></span></h2>
+      <span class="sh-v" aria-hidden="true">即時動態</span>
+    </header>
+    <div data-rv><div class="term">
+      <div class="term-h"><i></i><i></i><i></i><span>thu-foodsci-news.py — 東海大學食品科學系</span></div>
+      <div class="terminal-body"><canvas id="matrix-rain" aria-hidden="true"></canvas><div class="terminal-lines" id="terminal-lines"></div></div>
+    </div></div>
   </div>
 </section>
 
-<!-- ═════ TERMINAL SECTION (from v1, preserved) ═════ -->
-<section class="terminal-sect" id="terminal">
-  <div class="sect-inner">
-    <div class="eyebrow reveal">
-      <span class="dot"></span>
-      <span>LIVE NEWS TERMINAL / 系所最新動態</span>
-      <span class="rulet"></span>
-    </div>
-    <h2 class="terminal-heading reveal">
-      <span class="th-white">食品 AI 實驗室</span>
-      <span class="th-gold">正在運行</span>
-    </h2>
-    <div class="terminal-container reveal">
-      <div class="terminal-titlebar">
-        <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
-        <span class="t-title">thu-foodsci-news.py — 東海大學食品科學系</span>
+<!-- ═════ 02 系所近期獲獎 ═════ -->
+<section class="sec" id="honor" data-no="02" data-t="近期獲獎">
+  <div class="in">
+    <header class="sh " data-rv>
+      <span class="sh-no" aria-hidden="true"><i>02</i></span>
+      <h2><span class="vh">02 </span><span class="ln"><i>系所</i></span><span class="ln"><i>近期獲獎</i></span></h2>
+      <span class="sh-v" aria-hidden="true">榮譽榜</span>
+    </header>
+      <p class="lead rv">食品科學系師生團隊於 2025–2026 年間，於全國性與校內跨域競賽中屢獲肯定。</p>
+
+    <article class="aw">
+      <div class="aw-pic" data-rv>
+        <div class="wipe"><video id="award-video" muted playsinline loop preload="none" poster="assets/img/nutrimatch.webp" width="1080" height="603" aria-label="「農健智匯」AI 競賽獲獎主視覺動畫"><source src="assets/nutrimatch-demo-432.mp4" type="video/mp4">您的瀏覽器不支援影片播放。</video></div>
+        <button class="snd" id="snd" type="button" aria-pressed="false">開啟聲音</button>
+        <span class="aw-tag"><i class="no">02-1</i>冠軍<span lang="en">Champion</span></span>
       </div>
-      <div class="terminal-body">
-        <canvas id="matrix-rain"></canvas>
-        <div class="terminal-lines" id="terminal-lines"></div>
+      <p class="cap">「農健智匯」獲獎主視覺動畫，捲到畫面自動播放</p>
+      <p class="meta" data-rv>2026，農業暨健康學院主辦</p>
+      <h3 data-rv>「農健智匯」AI 課程競賽<br>冠軍暨佳作雙料獎項</h3>
+      <p class="tx">東海大學農業暨健康學院日前主辦「農健智匯」AI 課程成果發表競賽，聚焦於 AI 應用結合學院課程、跨域整合與創新、口頭簡報與海報，以及團隊合作等評選重點。食品科學系師生團隊憑藉扎實的食品專業知識，結合資料科學、生成式 AI 及數位媒體工具的學習成果，從涵蓋農業、食品、健康、運動、餐旅與永續等多面向的激烈競爭中脫穎而出，勇奪冠軍與佳作雙料獎項。</p>
+      <p class="tx">食科系近年持續將食品資料科學、智慧科技、精準營養與生成式 AI 融入課程及實作。此次得獎作品共同指出一項重要原則：AI 工具必須建立在可查證資料、食品科學知識與人工審核之上，未來將持續透過課程、專題與跨系合作，培育兼具食品科學專業與數位創新素養的人才。</p>
+      <div class="feat">
+        <h4 data-rv>代表作品<span>NutriMatch 精準營養儀表板</span></h4>
+        <div class="wipe" data-rv><img src="assets/img/nonghealth-banner.webp" alt="NutriMatch 精準營養儀表板產品情境圖" width="1080" height="720" loading="lazy" decoding="async"></div>
+        <p class="cap">NutriMatch 產品情境圖</p>
       </div>
-    </div>
+      <a class="btn" href="https://foodsci.thu.edu.tw/web/news/list.php?cid=5&amp;desktop=true" target="_blank" rel="noopener noreferrer">閱讀報導<i class="go" aria-hidden="true"></i></a>
+    </article>
+
+    <article class="aw aw-2">
+      <div class="aw-pic" data-rv>
+        <div class="wipe"><img src="assets/img/award-ceremony.webp" alt="2025 全國大專院校精準健康產業創新創業競賽金獎頒獎合影" width="1080" height="828" loading="lazy" decoding="async"></div>
+        <span class="aw-tag"><i class="no">02-2</i>金獎<span lang="en">Gold</span></span>
+      </div>
+      <p class="cap">多元農業組金獎頒獎合影</p>
+      <p class="meta" data-rv>2025-12-27，全國大專院校競賽</p>
+      <h3 data-rv>2025 全國大專院校<br>精準健康產業<br>創新創業競賽</h3>
+      <p class="prize" data-rv><span>多元農業組　金獎</span><b><small>NT$</small><i data-n="30000">30,000</i></b></p>
+      <p class="tx">食品科學系學生團隊於「2025 全國大專院校精準健康產業創新創業競賽」多元農業組奪得金獎，獲頒獎金新臺幣 30,000 元。此獎項聚焦於健康產業與農業跨域的創新創業提案，作品從問題定義、資料驗證、商業模式到成果溝通，均展現食品科學與數位工具的整合能力。</p>
+      <a class="btn" href="https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&amp;id=101&amp;desktop=true" target="_blank" rel="noopener noreferrer">閱讀報導<i class="go" aria-hidden="true"></i></a>
+    </article>
   </div>
 </section>
 
-<!-- ═════ HONOR ROLL ═════ -->
-<section class="sect" id="honor">
-  <div class="sect-inner">
-    <div class="sect-hdr reveal">
-      <div class="sect-num">01</div>
-      <div class="sect-hdr-body">
-        <div class="eyebrow">
-          <span class="dot"></span>
-          <span>Recent Awards</span>
-        </div>
-        <h2 class="sect-h2">系所<br>近期獲獎</h2>
-        <p class="sect-lead">食品科學系師生團隊於 2025-2026 年間，於全國性與校內跨域競賽中屢獲肯定。</p>
-      </div>
-    </div>
-
-    <div class="honor-grid">
-      <!-- Card A: 農健智匯 -->
-      <article class="honor-card reveal">
-        <div class="honor-photo">
-          <img src="assets/nonghealth-banner.jpg" alt="農健智匯 AI 課程競賽獲獎主視覺" loading="lazy" width="1600" height="900">
-          <div class="honor-photo-tag">Champion / 冠軍</div>
-        </div>
-        <div class="honor-body">
-          <div class="honor-num">01</div>
-          <div class="honor-meta">2026 · 農業暨健康學院主辦</div>
-          <h3 class="honor-title">「農健智匯」AI 課程競賽<br>冠軍暨佳作雙料獎項</h3>
-
-          <p class="honor-txt">東海大學農業暨健康學院日前主辦「農健智匯」AI 課程成果發表競賽，聚焦於 AI 應用結合學院課程、跨域整合與創新、口頭簡報與海報，以及團隊合作等評選重點。食品科學系師生團隊憑藉扎實的食品專業知識，結合資料科學、生成式 AI 及數位媒體工具的學習成果，從涵蓋農業、食品、健康、運動、餐旅與永續等多面向的激烈競爭中脫穎而出，勇奪冠軍與佳作雙料獎項。</p>
-
-          <p class="honor-txt">食科系近年持續將食品資料科學、智慧科技、精準營養與生成式 AI 融入課程及實作。此次得獎作品共同指出一項重要原則：AI 工具必須建立在可查證資料、食品科學知識與人工審核之上，未來將持續透過課程、專題與跨系合作，培育兼具食品科學專業與數位創新素養的人才。</p>
-
-          <div class="honor-subhead">Featured Project<span class="tc">NutriMatch · 精準營養儀表板</span></div>
-          <img class="honor-embed-img" src="assets/nutrimatch.jpg" alt="NutriMatch 精準營養儀表板產品情境圖" loading="lazy" width="1600" height="893">
-
-          <div class="video-wrap" id="video-wrap">
-            <video id="nutrimatch-video" muted playsinline loop preload="metadata" poster="assets/nutrimatch.jpg" aria-label="NutriMatch 專案示範影片">
-              <source src="assets/nutrimatch-demo.mp4" type="video/mp4">
-              您的瀏覽器不支援影片播放。
-            </video>
-            <button class="video-mute" onclick="toggleMute(this)" aria-label="開啟聲音">
-              <span aria-hidden="true">🔇</span>
-              <span class="mute-txt">SOUND</span>
-            </button>
-          </div>
-          <div class="video-cap">NUTRIMATCH DEMO · Autoplay on scroll</div>
-
-          <a class="honor-more" href="https://foodsci.thu.edu.tw/web/news/list.php?cid=5&desktop=true" target="_blank" rel="noopener noreferrer">
-            View report <span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Card B: 金獎 -->
-      <article class="honor-card honor-card--reverse reveal">
-        <div class="honor-photo">
-          <img src="assets/award-ceremony.jpg" alt="金獎頒獎合影" loading="lazy" width="1600" height="1067">
-          <div class="honor-photo-tag">Gold / 金獎</div>
-        </div>
-        <div class="honor-body">
-          <div class="honor-num">02</div>
-          <div class="honor-meta">2025-12-27 · 全國大專院校競賽</div>
-          <h3 class="honor-title">2025 全國大專院校<br>精準健康產業<br>創新創業競賽</h3>
-          <div class="honor-subhead">Category<span class="tc">多元農業組　金獎 NT$30,000</span></div>
-          <p class="honor-txt">食品科學系學生團隊於「2025 全國大專院校精準健康產業創新創業競賽」多元農業組奪得金獎，獲頒獎金新臺幣 30,000 元。此獎項聚焦於健康產業與農業跨域的創新創業提案，作品從問題定義、資料驗證、商業模式到成果溝通，均展現食品科學與數位工具的整合能力。</p>
-          <a class="honor-more" href="https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=101&desktop=true" target="_blank" rel="noopener noreferrer">
-            View report <span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ═════ NEWS TIMELINE ═════ -->
-<section class="sect sect-fog" id="news">
-  <div class="sect-inner">
-    <div class="sect-hdr reveal">
-      <div class="sect-num">02</div>
-      <div class="sect-hdr-body">
-        <div class="eyebrow">
-          <span class="dot"></span>
-          <span>Updates</span>
-        </div>
-        <h2 class="sect-h2">最新<br>消息</h2>
-      </div>
-    </div>
-
-    <ol class="tl reveal">
-      <li class="tl-item">
-        <div class="tl-num">01</div>
-        <div class="tl-body">
-          <div class="tl-date"><span class="tl-cat">系所公告</span> <span>2026 · 05 · 12</span></div>
-          <a class="tl-title" href="https://foodsci.thu.edu.tw/web/news/detail.php?cid=4&id=114&desktop=true" target="_blank" rel="noopener noreferrer">115 學年度申請入學 書審與面試指引及相關資訊</a>
-        </div>
-        <span class="tl-ext" aria-hidden="true">↗</span>
+<!-- ═════ 03 最新消息 ═════ -->
+<section class="sec fog" id="news" data-no="03" data-t="最新消息">
+  <div class="in">
+    <header class="sh " data-rv>
+      <span class="sh-no" aria-hidden="true"><i>03</i></span>
+      <h2><span class="vh">03 </span><span class="ln"><i>最新</i></span><span class="ln"><i>消息</i></span></h2>
+      <span class="sh-v" aria-hidden="true">系所公告</span>
+    </header>
+    <ol class="nwl">
+      <li class="nw" data-rv>
+        <a href="https://foodsci.thu.edu.tw/web/news/detail.php?cid=4&amp;id=114&amp;desktop=true" target="_blank" rel="noopener noreferrer">
+          <time datetime="2026-05-12"><b>05.12</b><span>2026</span></time>
+          <span class="nw-b"><span class="nw-m"><i class="no">03-1</i>系所公告</span><span class="nw-t">115 學年度申請入學 書審與面試指引及相關資訊</span></span>
+          <i class="go" aria-hidden="true"></i>
+        </a>
       </li>
-      <li class="tl-item">
-        <div class="tl-num">02</div>
-        <div class="tl-body">
-          <div class="tl-date"><span class="tl-cat">其他訊息</span> <span>2026 · 04 · 18</span></div>
-          <a class="tl-title" href="https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&id=117&desktop=true" target="_blank" rel="noopener noreferrer">食品科學 × 人工智慧 × 農業科技——後 AI 時代最不可取代的專業</a>
-        </div>
-        <span class="tl-ext" aria-hidden="true">↗</span>
+      <li class="nw" data-rv>
+        <a href="https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&amp;id=117&amp;desktop=true" target="_blank" rel="noopener noreferrer">
+          <time datetime="2026-04-18"><b>04.18</b><span>2026</span></time>
+          <span class="nw-b"><span class="nw-m"><i class="no">03-2</i>其他訊息</span><span class="nw-t">食品科學 × 人工智慧 × 農業科技——後 AI 時代最不可取代的專業</span></span>
+          <i class="go" aria-hidden="true"></i>
+        </a>
       </li>
-      <li class="tl-item">
-        <div class="tl-num">03</div>
-        <div class="tl-body">
-          <div class="tl-date"><span class="tl-cat">國際交流</span> <span>2026 · 03 · 26</span></div>
-          <a class="tl-title" href="https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&id=115&desktop=true" target="_blank" rel="noopener noreferrer">日本鳥取大學訪東海　以食農交流串聯學術研究與產業前線</a>
-        </div>
-        <span class="tl-ext" aria-hidden="true">↗</span>
+      <li class="nw" data-rv>
+        <a href="https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&amp;id=115&amp;desktop=true" target="_blank" rel="noopener noreferrer">
+          <time datetime="2026-03-26"><b>03.26</b><span>2026</span></time>
+          <span class="nw-b"><span class="nw-m"><i class="no">03-3</i>國際交流</span><span class="nw-t">日本鳥取大學訪東海　以食農交流串聯學術研究與產業前線</span></span>
+          <i class="go" aria-hidden="true"></i>
+        </a>
       </li>
-      <li class="tl-item">
-        <div class="tl-num">04</div>
-        <div class="tl-body">
-          <div class="tl-date"><span class="tl-cat">榮譽榜</span> <span>2026 · 03 · 14</span></div>
-          <a class="tl-title" href="https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=111&desktop=true" target="_blank" rel="noopener noreferrer">東海勇奪教育部創新創業競賽金獎　以精準發酵咖啡技術驅動農業新未來</a>
-        </div>
-        <span class="tl-ext" aria-hidden="true">↗</span>
+      <li class="nw" data-rv>
+        <a href="https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&amp;id=111&amp;desktop=true" target="_blank" rel="noopener noreferrer">
+          <time datetime="2026-03-14"><b>03.14</b><span>2026</span></time>
+          <span class="nw-b"><span class="nw-m"><i class="no">03-4</i>榮譽榜</span><span class="nw-t">東海勇奪教育部創新創業競賽金獎　以精準發酵咖啡技術驅動農業新未來</span></span>
+          <i class="go" aria-hidden="true"></i>
+        </a>
       </li>
-      <li class="tl-item">
-        <div class="tl-num">05</div>
-        <div class="tl-body">
-          <div class="tl-date"><span class="tl-cat">榮譽榜</span> <span>2025 · 12 · 27</span></div>
-          <a class="tl-title" href="https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=101&desktop=true" target="_blank" rel="noopener noreferrer">2025 全國大專院校精準健康產業創新創業競賽　獲多元農業組金獎</a>
-        </div>
-        <span class="tl-ext" aria-hidden="true">↗</span>
+      <li class="nw" data-rv>
+        <a href="https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&amp;id=101&amp;desktop=true" target="_blank" rel="noopener noreferrer">
+          <time datetime="2025-12-27"><b>12.27</b><span>2025</span></time>
+          <span class="nw-b"><span class="nw-m"><i class="no">03-5</i>榮譽榜</span><span class="nw-t">2025 全國大專院校精準健康產業創新創業競賽　獲多元農業組金獎</span></span>
+          <i class="go" aria-hidden="true"></i>
+        </a>
       </li>
-    </ol>
-
-    <a class="see-all" href="https://foodsci.thu.edu.tw/web/news/list.php?desktop=true" target="_blank" rel="noopener noreferrer">
-      View all updates <span aria-hidden="true">→</span>
-    </a>
+      </ol>
+    <a class="btn" href="https://foodsci.thu.edu.tw/web/news/list.php?desktop=true" target="_blank" rel="noopener noreferrer">查看全部消息<i class="go" aria-hidden="true"></i></a>
   </div>
 </section>
 
-<!-- ═════ CORE FIELDS ═════ -->
-<section class="sect" id="fields">
-  <div class="sect-inner">
-    <div class="sect-hdr reveal">
-      <div class="sect-num">03</div>
-      <div class="sect-hdr-body">
-        <div class="eyebrow">
-          <span class="dot"></span>
-          <span>Three Pillars</span>
-        </div>
-        <h2 class="sect-h2">三大<br>核心領域</h2>
-        <p class="sect-lead">依循官方課程規劃，東海食科的學術訓練聚焦於三個相互支援的專業學群。</p>
-      </div>
-    </div>
-
-    <div class="fields-grid reveal">
-      <div class="field">
-        <div class="field-num">01</div>
-        <div class="field-en">Food Technology</div>
-        <div class="field-title">食品科技</div>
-        <p>食品化學、加工單元操作、產品研發與品質管制，從原料到成品的完整科學基礎，銜接大三專題研究與食品創新實務課程。</p>
-      </div>
-      <div class="field">
-        <div class="field-num">02</div>
-        <div class="field-en">Safety × AI</div>
-        <div class="field-title">食品安全<br>與 AI 智慧科技</div>
-        <p>檢驗分析、微生物與毒理、食品法規；結合資料科學、生成式 AI 與精準營養平台，回應智慧化與健康促進的產業趨勢。</p>
-      </div>
-      <div class="field">
-        <div class="field-num">03</div>
-        <div class="field-en">Industry Management</div>
-        <div class="field-title">食品產業管理</div>
-        <p>產業經營、行銷企劃、供應鏈與永續策略，強化研發成果與市場的雙向對接，培育具經營思維的食品人才。</p>
-      </div>
-    </div>
+<!-- ═════ 04 三大核心領域 ═════ -->
+<section class="sec" id="fields" data-no="04" data-t="三大核心領域">
+  <div class="in">
+    <header class="sh " data-rv>
+      <span class="sh-no" aria-hidden="true"><i>04</i></span>
+      <h2><span class="vh">04 </span><span class="ln"><i>三大</i></span><span class="ln"><i>核心領域</i></span></h2>
+      <span class="sh-v" aria-hidden="true">課程與專業</span>
+    </header>
+      <p class="lead rv">依循官方課程規劃，東海食科的學術訓練聚焦於三個相互支援的專業學群。</p>
+  </div>
+  <div class="stack">
+    <article class="fd fd-1" data-rv>
+      <svg class="fd-g" viewBox="0 0 320 200" fill="none" aria-hidden="true"><g class="dr"><path pathLength="1" d="M20 176H300"/><path pathLength="1" d="M58 176V70q0-14 14-14h72q14 0 14 14v106"/><path pathLength="1" d="M58 84h100M58 148h100"/><path pathLength="1" d="M108 56V30h70q12 0 12 12v52"/><path pathLength="1" d="M170 94h40l22 34v48M190 94v0M170 94l-0 0"/><path pathLength="1" d="M170 94h92v82h-92z"/><path pathLength="1" d="M182 104v62M194 104v62M206 104v62M218 104v62M230 104v62M242 104v62M252 104v62"/><path pathLength="1" d="M262 122h22v54"/></g><g class="spin" style="transform-origin:108px 116px"><path d="M108 116m-30 0a30 9 0 1 0 60 0a30 9 0 1 0 -60 0"/><path d="M84 116h48"/></g><path d="M108 56v60"/></svg>
+      <div class="fd-b"><p class="fd-n"><i class="no">04-1</i><span lang="en">Food Technology</span></p><h3>食品科技</h3><p>食品化學、加工單元操作、產品研發與品質管制，從原料到成品的完整科學基礎，銜接大三專題研究與食品創新實務課程。</p></div>
+    </article>
+    <article class="fd fd-2" data-rv>
+      <svg class="fd-g" viewBox="0 0 320 200" fill="none" aria-hidden="true"><g class="dr"><circle pathLength="1" cx="128" cy="100" r="78"/><circle pathLength="1" cx="128" cy="100" r="70"/><path pathLength="1" d="M206 100h94M236 60h64M236 140h64"/></g><g class="mic"><rect x="84" y="70" width="46" height="18" rx="9" transform="rotate(24 107 79)"/><rect x="128" y="108" width="50" height="18" rx="9" transform="rotate(-32 153 117)"/><rect x="82" y="124" width="40" height="16" rx="8" transform="rotate(8 102 132)"/><circle cx="150" cy="66" r="7"/><circle cx="162" cy="74" r="7"/></g><g class="box"><path d="M78 56h14M78 56v14M138 56h-14M138 56v14M78 104h14M78 104v-14M138 104h-14M138 104v-14"/><path d="M122 92h12M122 92v12M186 92h-12M186 92v12M122 142h12M122 142v-12M186 142h-12M186 142v-12"/></g><g class="bars"><path d="M236 60h52"/><path d="M236 100h38"/><path d="M236 140h60"/></g></svg>
+      <div class="fd-b"><p class="fd-n"><i class="no">04-2</i><span lang="en">Food Safety × AI</span></p><h3>食品安全<br>與 AI 智慧科技</h3><p>檢驗分析、微生物與毒理、食品法規；結合資料科學、生成式 AI 與精準營養平台，回應智慧化與健康促進的產業趨勢。</p></div>
+    </article>
+    <article class="fd fd-3" data-rv>
+      <svg class="fd-g" viewBox="0 0 320 200" fill="none" aria-hidden="true"><g class="dr"><path pathLength="1" d="M20 176H300M20 176V24"/><path pathLength="1" d="M20 150C80 146 96 118 140 112S214 74 300 34"/><path pathLength="1" d="M60 176v-28M104 176v-46M148 176v-66M192 176v-82M236 176v-106M280 176v-132"/></g><g class="pts"><circle cx="60" cy="148" r="6"/><circle cx="104" cy="130" r="6"/><circle cx="148" cy="110" r="6"/><circle cx="192" cy="94" r="6"/><circle cx="236" cy="70" r="6"/><circle cx="280" cy="44" r="6"/></g></svg>
+      <div class="fd-b"><p class="fd-n"><i class="no">04-3</i><span lang="en">Food Industry Management</span></p><h3>食品產業管理</h3><p>產業經營、行銷企劃、供應鏈與永續策略，強化研發成果與市場的雙向對接，培育具經營思維的食品人才。</p></div>
+    </article>
   </div>
 </section>
 
-<!-- ═════ PHOTO ESSAY · 40 YEARS ═════ -->
-<section class="sect" id="essay">
-  <div class="sect-inner">
-    <div class="essay-hdr reveal">
-      <div class="essay-hdr-l">
-        <div class="eyebrow">
-          <span class="dot"></span>
-          <span>Photo Essay · 影像紀事</span>
-        </div>
-        <h2>四十週年<br><em>Moments</em></h2>
-      </div>
-      <div class="essay-hdr-r">
-        <span class="big">10</span>
-        Photographs<br>2020–2025
-      </div>
-    </div>
+<!-- ═════ 05 四十週年影像紀事 ═════ -->
+<section class="sec" id="essay" data-no="05" data-t="影像紀事">
+  <div class="in">
+    <header class="sh " data-rv>
+      <span class="sh-no" aria-hidden="true"><i>05</i></span>
+      <h2><span class="vh">05 </span><span class="ln"><i>四十週年</i></span><span class="ln"><i>影像紀事</i></span></h2>
+      <span class="sh-v" aria-hidden="true">2020–2025</span>
+    </header>
+    <p class="es-n" data-rv><b><i data-n="10">10</i></b><span>張照片，2020–2025<small lang="en">Photo Essay, 40 Years of Moments</small></span></p>
+  </div>
+  <div class="film" data-dir="1" tabindex="0" role="region" aria-label="影像紀事第一列，可左右滑動"><div class="film-in">
+        <figure><div class="pf"><img src="assets/img/event-01-banner-2020.webp" alt="東海食科 40 週年活動主視覺看板" width="499" height="496" loading="lazy" decoding="async"></div><figcaption><i class="no">05-01</i><b>東海食科 40 週年活動主視覺看板</b><span lang="en">40th Anniversary Banner</span></figcaption></figure>
+        <figure><div class="pf"><img src="assets/img/event-02-picnic-tents.webp" alt="系友返校野餐活動" width="497" height="496" loading="lazy" decoding="async"></div><figcaption><i class="no">05-02</i><b>系友返校野餐活動</b><span lang="en">Alumni Picnic</span></figcaption></figure>
+        <figure><div class="pf"><img src="assets/img/event-03-alumni-thumbs.webp" alt="教職員與傑出系友合影" width="501" height="497" loading="lazy" decoding="async"></div><figcaption><i class="no">05-03</i><b>教職員與傑出系友合影</b><span lang="en">Faculty × Alumni</span></figcaption></figure>
+        <figure><div class="pf"><img src="assets/img/event-04-picnic-balloons.webp" alt="系友返校團聚" width="498" height="498" loading="lazy" decoding="async"></div><figcaption><i class="no">05-04</i><b>系友返校團聚</b><span lang="en">Reunion Gathering</span></figcaption></figure>
+        <figure><div class="pf"><img src="assets/img/event-05-alumni-plaque.webp" alt="銘賢堂前系友合影" width="496" height="496" loading="lazy" decoding="async"></div><figcaption><i class="no">05-05</i><b>銘賢堂前系友合影</b><span lang="en">Ming Xian Hall</span></figcaption></figure>
+        </div></div>
+  <div class="film" data-dir="-1" tabindex="0" role="region" aria-label="影像紀事第二列，可左右滑動"><div class="film-in">
+        <figure><div class="pf"><img src="assets/img/event-06-workshop-tree.webp" alt="系上工作坊展示" width="500" height="497" loading="lazy" decoding="async"></div><figcaption><i class="no">05-06</i><b>系上工作坊展示</b><span lang="en">Workshop Booth</span></figcaption></figure>
+        <figure><div class="pf"><img src="assets/img/event-07-workshop-almond.webp" alt="俊欽工作坊——杏仁瓦片與檸檬塔" width="499" height="496" loading="lazy" decoding="async"></div><figcaption><i class="no">05-07</i><b>俊欽工作坊——杏仁瓦片與檸檬塔</b><span lang="en">Almond Workshop</span></figcaption></figure>
+        <figure><div class="pf"><img src="assets/img/event-08-graduates.webp" alt="畢業班學位袍合影" width="498" height="496" loading="lazy" decoding="async"></div><figcaption><i class="no">05-08</i><b>畢業班學位袍合影</b><span lang="en">Graduation</span></figcaption></figure>
+        <figure><div class="pf"><img src="assets/img/event-09-40th-backdrop.webp" alt="40 週年打卡背板" width="499" height="497" loading="lazy" decoding="async"></div><figcaption><i class="no">05-09</i><b>40 週年打卡背板</b><span lang="en">40th Backdrop</span></figcaption></figure>
+        <figure><div class="pf"><img src="assets/img/event-10-fermentation-master.webp" alt="酒噴高大賽" width="497" height="480" loading="lazy" decoding="async"></div><figcaption><i class="no">05-10</i><b>酒噴高大賽</b><span lang="en">The Master of Fermentation</span></figcaption></figure>
+        </div></div>
+  <div class="in"><ul class="es-l">
+      <li><i class="no">05-01 至 05-05、05-09</i>40 週年慶祝活動</li>
+      <li><i class="no">05-06 至 05-07</i>工作坊</li>
+      <li><i class="no">05-08</i>畢業紀念</li>
+      <li><i class="no">05-10</i>系學會活動</li>
+    </ul></div>
+</section>
 
-    <div class="photo-grid reveal">
-      <div class="photo" data-cap="01 · 40th Anniversary Banner"><img src="assets/event-01-banner-2020.jpg" alt="東海食科 40 週年活動主視覺看板" loading="lazy"></div>
-      <div class="photo" data-cap="02 · Alumni Picnic"><img src="assets/event-02-picnic-tents.jpg" alt="系友返校野餐活動" loading="lazy"></div>
-      <div class="photo" data-cap="03 · Faculty × Alumni"><img src="assets/event-03-alumni-thumbs.jpg" alt="教職員與傑出系友合影" loading="lazy"></div>
-      <div class="photo" data-cap="04 · Reunion Gathering"><img src="assets/event-04-picnic-balloons.jpg" alt="系友返校團聚" loading="lazy"></div>
-      <div class="photo" data-cap="05 · Ming Xian Plaque"><img src="assets/event-05-alumni-plaque.jpg" alt="銘賢堂前系友合影" loading="lazy"></div>
-      <div class="photo" data-cap="06 · Workshop Booth"><img src="assets/event-06-workshop-tree.jpg" alt="系上工作坊展示" loading="lazy"></div>
-      <div class="photo" data-cap="07 · Almond Workshop"><img src="assets/event-07-workshop-almond.jpg" alt="俊欽工作坊——杏仁瓦片與檸檬塔" loading="lazy"></div>
-      <div class="photo" data-cap="08 · Graduation"><img src="assets/event-08-graduates.jpg" alt="畢業班學位袍合影" loading="lazy"></div>
-      <div class="photo" data-cap="09 · 40th Backdrop"><img src="assets/event-09-40th-backdrop.jpg" alt="40 週年打卡背板" loading="lazy"></div>
-      <div class="photo" data-cap="10 · Fermentation Master"><img src="assets/event-10-fermentation-master.jpg" alt="The Master of Fermentation 酒噴高大賽" loading="lazy"></div>
+<!-- ═════ 06 互動教學與小遊戲 ═════ -->
+<section class="sec sec-g" id="demos" data-no="06" data-t="互動教學與小遊戲">
+  <div class="in">
+    <header class="sh " data-rv>
+      <span class="sh-no" aria-hidden="true"><i>06</i></span>
+      <h2><span class="vh">06 </span><span class="ln"><i>AI × 食品科學</i></span><span class="ln"><i>互動教學</i></span></h2>
+      <span class="sh-v" aria-hidden="true">五款可直接玩</span>
+    </header>
+      <p class="lead rv">從烘焙到殺菌，用參數與慢動作動畫，解釋食品科學背後的物理化學原理。C、D、E 三款是可以直接上手的食品科學小遊戲。</p>
+  </div>
+  <div class="gms">
+    <a class="gm gm-a" href="2.bread_mobile.html" data-rv>
+      <span class="gpic"><img src="assets/img/game-a-bread.webp" alt="" width="780" height="520" loading="lazy" decoding="async"><span class="gid" aria-hidden="true">A</span></span>
+      <span class="gb">
+        <span class="gmeta"><i class="no">06-A</i>互動教學<span lang="en">Interactive Simulator</span></span>
+        <h3><span class="vh">A </span>麵包科學<br>模擬器</h3>
+        <span class="gd">拉動酵母添加量、發酵溫度、烤箱參數，觀察從生麵團到金黃出爐的完整過程；即時顯示 CO₂ 產量、體積膨脹、色澤指數與蛋液光澤。</span>
+        <span class="gc">開始烘焙<i class="go" aria-hidden="true"></i></span>
+      </span>
+    </a>
+    <a class="gm gm-b" href="3.ultrasonic_theater.html" data-rv>
+      <span class="gpic"><img src="assets/img/game-b-sonic.webp" alt="" width="780" height="520" loading="lazy" decoding="async"><span class="gid" aria-hidden="true">B</span></span>
+      <span class="gb">
+        <span class="gmeta"><i class="no">06-B</i>互動教學<span lang="en">Cinematic Theater</span></span>
+        <h3><span class="vh">B </span>超聲波殺菌<br>空穴效應劇場</h3>
+        <span class="gd">以慢動作重現空穴氣泡形成與內爆過程、擊穿 <i lang="la">E. coli</i> 細胞膜；並附上空穴強度、Weibull 殺菌動力學與 RSM 響應面的理論解說。</span>
+        <span class="gc">進入劇場<i class="go" aria-hidden="true"></i></span>
+      </span>
+    </a>
+    <a class="gm gm-c" href="games/mode-c/" data-rv>
+      <span class="gpic"><img src="assets/img/game-c-qc.webp" alt="" width="780" height="520" loading="lazy" decoding="async"><span class="gid" aria-hidden="true">C</span></span>
+      <span class="gb">
+        <span class="gmeta"><i class="no">06-C</i>小遊戲<span lang="en">Human vs. AI</span></span>
+        <h3><span class="vh">C </span>智慧工廠<br>輸送帶品管</h3>
+        <span class="gd">60 秒內當品管員，在越跑越快的輸送帶上揪出融化、破裂、變形、份量不對的冰淇淋，機械手臂幫你夾走瑕疵品。</span>
+        <span class="gc">開始品管<i class="go" aria-hidden="true"></i></span>
+      </span>
+    </a>
+    <a class="gm gm-d" href="games/microbe-go/" data-rv>
+      <span class="gpic"><img src="assets/img/game-d-microbe.webp" alt="" width="780" height="520" loading="lazy" decoding="async"><span class="gid" aria-hidden="true">D</span></span>
+      <span class="gb">
+        <span class="gmeta"><i class="no">06-D</i>小遊戲<span lang="en">Microbe GO</span></span>
+        <h3><span class="vh">D </span>食科萌菌<br>微生物收集</h3>
+        <span class="gd">逛五家店、答五個小問題，收集麵包、優酪乳、醬油、泡菜、水果醋背後的五隻萌菌，集滿拿到萌菌研究員稱號。</span>
+        <span class="gc">開始探索<i class="go" aria-hidden="true"></i></span>
+      </span>
+    </a>
+    <a class="gm gm-e" href="games/heroes/" data-rv>
+      <span class="gpic"><img src="assets/img/game-e-heroes.webp" alt="" width="780" height="520" loading="lazy" decoding="async"><span class="gid" aria-hidden="true">E</span></span>
+      <span class="gb">
+        <span class="gmeta"><i class="no">06-E</i>小遊戲<span lang="en">Food Science Heroes</span></span>
+        <h3><span class="vh">E </span>食科英雄<br>冷凍庫突破戰</h3>
+        <span class="gd">橫向動作闖關：用高溫殺菌、急速凍結、雷鳴連鎖打倒大腸桿菌、沙門氏菌和失控機器人，衝破急速冷凍庫大門。建議手機橫放玩。</span>
+        <span class="gc">開始任務<i class="go" aria-hidden="true"></i></span>
+      </span>
+    </a>
     </div>
+</section>
 
-    <div class="essay-legend">
-      <div><span>01–06</span>40 週年慶祝活動</div>
-      <div><span>07–08</span>工作坊 · 畢業紀念</div>
-      <div><span>09–10</span>系學會活動</div>
-    </div>
+<!-- ═════ 07 官網快速導覽 ═════ -->
+<section class="sec" id="nav" data-no="07" data-t="官網快速導覽">
+  <div class="in">
+    <header class="sh " data-rv>
+      <span class="sh-no" aria-hidden="true"><i>07</i></span>
+      <h2><span class="vh">07 </span><span class="ln"><i>官網</i></span><span class="ln"><i>快速導覽</i></span></h2>
+      <span class="sh-v" aria-hidden="true">新分頁開啟</span>
+    </header>
+      <p class="lead rv">以下連結一律於新分頁開啟官方網站，不做任何自動跳轉。</p>
+    <ul class="qn">
+      <li data-rv><a href="https://foodsci.thu.edu.tw/web/admissions/list.php?desktop=true" target="_blank" rel="noopener noreferrer"><i class="no">07-1</i><b>招生資訊</b><span lang="en">Admissions</span><i class="go" aria-hidden="true"></i></a></li>
+      <li data-rv><a href="https://foodsci.thu.edu.tw/web/teacher/list.php?desktop=true" target="_blank" rel="noopener noreferrer"><i class="no">07-2</i><b>師資成員</b><span lang="en">Faculty</span><i class="go" aria-hidden="true"></i></a></li>
+      <li data-rv><a href="https://foodsci.thu.edu.tw/web/page/page.php?scid=31&amp;sid=29&amp;desktop=true" target="_blank" rel="noopener noreferrer"><i class="no">07-3</i><b>課程資訊</b><span lang="en">Curriculum</span><i class="go" aria-hidden="true"></i></a></li>
+      <li data-rv><a href="https://foodsci.thu.edu.tw/web/page/page.php?scid=40&amp;desktop=true" target="_blank" rel="noopener noreferrer"><i class="no">07-4</i><b>高中生專區</b><span lang="en">Prospective Students</span><i class="go" aria-hidden="true"></i></a></li>
+      <li data-rv><a href="https://foodsci.thu.edu.tw/web/page/page.php?scid=36&amp;sid=49&amp;desktop=true" target="_blank" rel="noopener noreferrer"><i class="no">07-5</i><b>國際交流</b><span lang="en">International Exchange</span><i class="go" aria-hidden="true"></i></a></li>
+      <li data-rv><a href="https://foodsci.thu.edu.tw/web/page/page.php?scid=9&amp;sid=22&amp;desktop=true" target="_blank" rel="noopener noreferrer"><i class="no">07-6</i><b>系所介紹</b><span lang="en">About</span><i class="go" aria-hidden="true"></i></a></li>
+      </ul>
   </div>
 </section>
 
-<!-- ═════ INTERACTIVE DEMOS ═════ -->
-<section class="sect" id="demos" style="padding-bottom:0">
-  <div class="sect-inner">
-    <div class="sect-hdr reveal">
-      <div class="sect-num">04</div>
-      <div class="sect-hdr-body">
-        <div class="eyebrow">
-          <span class="dot"></span>
-          <span>Interactive Demos</span>
-        </div>
-        <h2 class="sect-h2">AI × 食品科學<br>互動教學</h2>
-        <p class="sect-lead">從烘焙到殺菌，用參數與慢動作動畫，解釋食品科學背後的物理化學原理。C、D、E 三款是可以直接上手的食品科學小遊戲。</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="demos-grid reveal">
-    <a class="demo demo-a" href="2.bread_mobile.html">
-      <div class="demo-tag">Interactive Simulator</div>
-      <div class="demo-num">A</div>
-      <h3 class="demo-title">麵包科學模擬器</h3>
-      <p class="demo-desc">拉動酵母添加量、發酵溫度、烤箱參數，觀察從生麵團到金黃出爐的完整過程；即時顯示 CO₂ 產量、體積膨脹、色澤指數與蛋液光澤。</p>
-      <span class="demo-more">Launch simulator <span aria-hidden="true">→</span></span>
-    </a>
-    <a class="demo demo-b" href="3.ultrasonic_theater.html">
-      <div class="demo-tag">Cinematic Theater</div>
-      <div class="demo-num">B</div>
-      <h3 class="demo-title">超聲波殺菌<br>空穴效應劇場</h3>
-      <p class="demo-desc">以慢動作重現空穴氣泡形成與內爆過程、擊穿 E. coli 細胞膜；並附上空穴強度、Weibull 殺菌動力學與 RSM 響應面的理論解說。</p>
-      <span class="demo-more">Enter theater <span aria-hidden="true">→</span></span>
-    </a>
-    <a class="demo demo-c" href="games/mode-c/">
-      <div class="demo-tag">Game · Human vs. AI<span class="demo-play">PLAY</span></div>
-      <div class="demo-num">C</div>
-      <h3 class="demo-title">智慧工廠<br>輸送帶品管</h3>
-      <p class="demo-desc">60 秒內當品管員，在越跑越快的輸送帶上揪出融化、破裂、變形、份量不對的冰淇淋，機械手臂幫你夾走瑕疵品。</p>
-      <span class="demo-more">Start QC <span aria-hidden="true">→</span></span>
-    </a>
-    <a class="demo demo-d" href="games/microbe-go/">
-      <div class="demo-tag">Game · Microbe GO<span class="demo-play">PLAY</span></div>
-      <div class="demo-num">D</div>
-      <h3 class="demo-title">食科萌菌<br>微生物收集</h3>
-      <p class="demo-desc">逛五家店、答五個小問題，收集麵包、優酪乳、醬油、泡菜、水果醋背後的五隻萌菌，集滿拿到萌菌研究員稱號。</p>
-      <span class="demo-more">Explore <span aria-hidden="true">→</span></span>
-    </a>
-    <a class="demo demo-e" href="games/heroes/">
-      <div class="demo-tag">Game · Food Science Heroes<span class="demo-play">PLAY</span></div>
-      <div class="demo-num">E</div>
-      <h3 class="demo-title">食科英雄<br>冷凍庫突破戰</h3>
-      <p class="demo-desc">橫向動作闖關：用高溫殺菌、急速凍結、雷鳴連鎖打倒大腸桿菌、沙門氏菌和失控機器人，衝破急速冷凍庫大門。建議手機橫放玩。</p>
-      <span class="demo-more">Start mission <span aria-hidden="true">→</span></span>
-    </a>
+<!-- ═════ 08 官方社群 ═════ -->
+<section class="sec fog" id="social" data-no="08" data-t="官方社群">
+  <div class="in">
+    <header class="sh " data-rv>
+      <span class="sh-no" aria-hidden="true"><i>08</i></span>
+      <h2><span class="vh">08 </span><span class="ln"><i>跟著</i></span><span class="ln"><i>東海食科</i></span></h2>
+      <span class="sh-v" aria-hidden="true">官方社群</span>
+    </header>
+    <ul class="so">
+      <li data-rv><a href="https://www.instagram.com/thu_foodsci/" target="_blank" rel="noopener noreferrer"><em>IG</em><span><i class="no">08-1</i><b>食品科學系官方 Instagram</b><small>@thu_foodsci</small></span><i class="go" aria-hidden="true"></i></a></li>
+      <li data-rv><a href="https://www.instagram.com/thu_fs/" target="_blank" rel="noopener noreferrer"><em>IG</em><span><i class="no">08-2</i><b>食品科學系系學會 Instagram</b><small>@thu_fs</small></span><i class="go" aria-hidden="true"></i></a></li>
+      <li data-rv><a href="https://www.facebook.com/profile.php?id=100057568714687" target="_blank" rel="noopener noreferrer"><em>FB</em><span><i class="no">08-3</i><b>食品科學系 Facebook 粉絲專頁</b><small>Fan Page</small></span><i class="go" aria-hidden="true"></i></a></li>
+      <li data-rv><a href="https://www.facebook.com/groups/129065432347/" target="_blank" rel="noopener noreferrer"><em>FB</em><span><i class="no">08-4</i><b>食品科學系家族聯歡會</b><small>Alumni Group</small></span><i class="go" aria-hidden="true"></i></a></li>
+      <li data-rv><a href="https://youtu.be/L8HVUB_k3Gs" target="_blank" rel="noopener noreferrer"><em>YT</em><span><i class="no">08-5</i><b>認識東海大學食品科學系</b><small>系所介紹影片</small></span><i class="go" aria-hidden="true"></i></a></li>
+      </ul>
   </div>
 </section>
+</main>
 
-<!-- ═════ QUICK NAV ═════ -->
-<section class="sect" id="nav">
-  <div class="sect-inner">
-    <div class="sect-hdr reveal">
-      <div class="sect-num">05</div>
-      <div class="sect-hdr-body">
-        <div class="eyebrow">
-          <span class="dot"></span>
-          <span>Explore</span>
-        </div>
-        <h2 class="sect-h2">官網<br>快速導覽</h2>
-        <p class="sect-lead">以下連結一律於新分頁開啟官方網站，不做任何自動跳轉。</p>
-      </div>
-    </div>
-
-    <div class="nav-grid reveal">
-      <a class="nav-link" href="https://foodsci.thu.edu.tw/web/admissions/list.php?desktop=true" target="_blank" rel="noopener noreferrer">
-        <span class="nav-en">Admissions / 01</span>
-        <span class="nav-tc">招生資訊</span>
-        <span class="nav-arr">→</span>
-      </a>
-      <a class="nav-link" href="https://foodsci.thu.edu.tw/web/teacher/list.php?desktop=true" target="_blank" rel="noopener noreferrer">
-        <span class="nav-en">Faculty / 02</span>
-        <span class="nav-tc">師資成員</span>
-        <span class="nav-arr">→</span>
-      </a>
-      <a class="nav-link" href="https://foodsci.thu.edu.tw/web/page/page.php?scid=31&sid=29&desktop=true" target="_blank" rel="noopener noreferrer">
-        <span class="nav-en">Curriculum / 03</span>
-        <span class="nav-tc">課程資訊</span>
-        <span class="nav-arr">→</span>
-      </a>
-      <a class="nav-link" href="https://foodsci.thu.edu.tw/web/page/page.php?scid=40&desktop=true" target="_blank" rel="noopener noreferrer">
-        <span class="nav-en">Prospective / 04</span>
-        <span class="nav-tc">高中生專區</span>
-        <span class="nav-arr">→</span>
-      </a>
-      <a class="nav-link" href="https://foodsci.thu.edu.tw/web/page/page.php?scid=36&sid=49&desktop=true" target="_blank" rel="noopener noreferrer">
-        <span class="nav-en">International / 05</span>
-        <span class="nav-tc">國際交流</span>
-        <span class="nav-arr">→</span>
-      </a>
-      <a class="nav-link" href="https://foodsci.thu.edu.tw/web/page/page.php?scid=9&sid=22&desktop=true" target="_blank" rel="noopener noreferrer">
-        <span class="nav-en">About / 06</span>
-        <span class="nav-tc">系所介紹</span>
-        <span class="nav-arr">→</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ═════ SOCIAL ═════ -->
-<section class="sect sect-fog" id="social">
-  <div class="sect-inner">
-    <div class="sect-hdr reveal">
-      <div class="sect-num">06</div>
-      <div class="sect-hdr-body">
-        <div class="eyebrow">
-          <span class="dot"></span>
-          <span>Follow Us · 官方社群</span>
-        </div>
-        <h2 class="sect-h2">跟著<br>東海食科</h2>
-      </div>
-    </div>
-
-    <div class="social-list reveal">
-      <a class="social-link" href="https://www.instagram.com/thu_foodsci/" target="_blank" rel="noopener noreferrer">
-        <span class="social-ic">IG</span>
-        <span class="social-body">
-          <span class="social-name">食品科學系官方 Instagram</span>
-          <span class="social-handle">@thu_foodsci</span>
-        </span>
-        <span class="social-arr" aria-hidden="true">↗</span>
-      </a>
-      <a class="social-link" href="https://www.instagram.com/thu_fs/" target="_blank" rel="noopener noreferrer">
-        <span class="social-ic">IG</span>
-        <span class="social-body">
-          <span class="social-name">食品科學系系學會 Instagram</span>
-          <span class="social-handle">@thu_fs</span>
-        </span>
-        <span class="social-arr" aria-hidden="true">↗</span>
-      </a>
-      <a class="social-link" href="https://www.facebook.com/profile.php?id=100057568714687" target="_blank" rel="noopener noreferrer">
-        <span class="social-ic">FB</span>
-        <span class="social-body">
-          <span class="social-name">食品科學系 Facebook 粉絲專頁</span>
-          <span class="social-handle">Fan Page</span>
-        </span>
-        <span class="social-arr" aria-hidden="true">↗</span>
-      </a>
-      <a class="social-link" href="https://www.facebook.com/groups/129065432347/" target="_blank" rel="noopener noreferrer">
-        <span class="social-ic">FB</span>
-        <span class="social-body">
-          <span class="social-name">食品科學系家族聯歡會</span>
-          <span class="social-handle">Alumni Group</span>
-        </span>
-        <span class="social-arr" aria-hidden="true">↗</span>
-      </a>
-      <a class="social-link" href="https://youtu.be/L8HVUB_k3Gs" target="_blank" rel="noopener noreferrer">
-        <span class="social-ic">YT</span>
-        <span class="social-body">
-          <span class="social-name">認識東海大學食品科學系</span>
-          <span class="social-handle">系所介紹影片</span>
-        </span>
-        <span class="social-arr" aria-hidden="true">↗</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ═════ FOOTER ═════ -->
-<footer class="foot">
-  <div class="foot-inner">
-    <div class="foot-mark-row">
-      <div class="foot-mark">
-        <div class="foot-mark-crest" aria-hidden="true">Th</div>
-        <div>
-          <div class="foot-name">東海大學食品科學系</div>
-          <div class="foot-en">Department of Food Science, Tunghai University</div>
-        </div>
-      </div>
-      <div class="foot-est">創系四十餘年</div>
-    </div>
-
-    <div class="contact">
-      <div class="contact-item">
-        <div class="contact-lbl">Tel</div>
-        <div class="contact-val">
-          <a href="tel:+886423590290">04-23590290</a>　<a href="tel:+886423590121">04-23590121</a> #37301
-        </div>
-      </div>
-      <div class="contact-item">
-        <div class="contact-lbl">Fax</div>
-        <div class="contact-val">04-23599059</div>
-      </div>
-      <div class="contact-item">
-        <div class="contact-lbl">Email</div>
-        <div class="contact-val"><a href="mailto:foodsci@thu.edu.tw">foodsci@thu.edu.tw</a></div>
-      </div>
-      <div class="contact-item">
-        <div class="contact-lbl">Addr</div>
-        <div class="contact-val">40704 台中市西屯區臺灣大道四段 1727 號</div>
-      </div>
-    </div>
-
-    <div class="foot-notice">
-      本頁為手機瀏覽用官方導覽入口，適合行動裝置查閱系所近況與快速導覽；官方完整內容以 <a href="https://foodsci.thu.edu.tw/?desktop=true" target="_blank" rel="noopener noreferrer">foodsci.thu.edu.tw</a> 為準。
-    </div>
-
-    <div class="foot-bot">
-      <div>© 2026 東海大學食品科學系 · All Rights Reserved.</div>
-      <div>MOBILE GATEWAY V3</div>
-    </div>
+<!-- ═════ 頁尾 ═════ -->
+<footer class="ft">
+  <svg class="chapel" id="chapel" viewBox="0 0 400 240" fill="none" aria-hidden="true"></svg>
+  <div class="in">
+    <p class="ft-n"><span class="mark" aria-hidden="true">Th</span><span><b>東海大學食品科學系</b><small lang="en">Department of Food Science, Tunghai University</small></span></p>
+    <p class="ft-y">創系四十餘年</p>
+    <dl class="ct">
+      <div><dt>電話<span lang="en">Tel</span></dt><dd><a href="tel:+886423590290">04-23590290</a><a href="tel:+886423590121">04-23590121</a> #37301</dd></div>
+      <div><dt>傳真<span lang="en">Fax</span></dt><dd>04-23599059</dd></div>
+      <div><dt>信箱<span lang="en">Email</span></dt><dd><a href="mailto:foodsci@thu.edu.tw">foodsci@thu.edu.tw</a></dd></div>
+      <div><dt>地址<span lang="en">Address</span></dt><dd>40704 台中市西屯區臺灣大道四段 1727 號</dd></div>
+    </dl>
+    <p class="ft-no">本頁為手機瀏覽用官方導覽入口，適合行動裝置查閱系所近況與快速導覽；官方完整內容以 <a href="https://foodsci.thu.edu.tw/?desktop=true" target="_blank" rel="noopener noreferrer">foodsci.thu.edu.tw</a> 為準。</p>
+    <p class="ft-c"><span>© 2026 東海大學食品科學系 All Rights Reserved.</span><span lang="en">Mobile Gateway V6</span></p>
   </div>
 </footer>
 
+<nav class="dock" aria-label="常用區塊">
+  <a href="#honor" data-s="honor"><b>02</b>獲獎</a>
+  <a href="#news" data-s="news"><b>03</b>消息</a>
+  <a href="#fields" data-s="fields"><b>04</b>領域</a>
+  <a href="#demos" data-s="demos" class="is-game"><b>06</b>遊戲</a>
+  <a href="#nav" data-s="nav"><b>07</b>官網</a>
+  </nav>
+
 <script>
-'use strict';
-
-/* ─── Menu ─── */
-function toggleMenu(){
-  const b=document.body,btn=document.querySelector('.menu-btn');
-  const open=b.classList.toggle('menu-open');
-  btn.setAttribute('aria-expanded',open?'true':'false');
-  btn.setAttribute('aria-label',open?'關閉選單':'開啟選單');
-}
-
-/* ─── Scroll reveal ─── */
-(function(){
-  const els=document.querySelectorAll('.reveal');
-  if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return;}
-  const io=new IntersectionObserver(entries=>{
-    entries.forEach(e=>{
-      if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}
-    });
-  },{threshold:.12,rootMargin:'0px 0px -60px 0px'});
-  els.forEach(e=>io.observe(e));
-})();
-
-/* ─── Video autoplay on scroll ─── */
-(function(){
-  const vid=document.getElementById('nutrimatch-video');
-  if(!vid) return;
-  const io=new IntersectionObserver(entries=>{
-    entries.forEach(e=>{
-      if(e.isIntersecting){
-        const p=vid.play();
-        if(p&&p.catch) p.catch(()=>{});
-      }else{vid.pause();}
-    });
-  },{threshold:.4});
-  io.observe(vid);
-})();
-
-/* ─── Mute toggle ─── */
-function toggleMute(btn){
-  const vid=document.getElementById('nutrimatch-video');
-  vid.muted=!vid.muted;
-  btn.querySelector('span[aria-hidden]').textContent=vid.muted?'🔇':'🔊';
-  btn.querySelector('.mute-txt').textContent=vid.muted?'SOUND':'MUTE';
-  btn.setAttribute('aria-label',vid.muted?'開啟聲音':'關閉聲音');
-  if(!vid.muted){const p=vid.play();if(p&&p.catch) p.catch(()=>{});}
-}
-
-document.querySelectorAll('.menu a[href^="#"]').forEach(a=>{
-  a.addEventListener('click',()=>{
-    if(document.body.classList.contains('menu-open')) toggleMenu();
-  });
-});
-
-/* ═════════════════════════════════════════════════════════════
-   MATRIX RAIN + TERMINAL TYPEWRITER (preserved from v1)
-   ═════════════════════════════════════════════════════════════ */
-
-// ── MATRIX RAIN (amber) ──
-(function(){
-  const mc=document.getElementById('matrix-rain');
-  if(!mc) return;
-  const mctx=mc.getContext('2d');
-  function resizeMc(){ mc.width=mc.offsetWidth; mc.height=mc.offsetHeight; }
-  resizeMc();
-  window.addEventListener('resize',resizeMc);
-  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789アイウエオカキクケコ@#$%&*';
-  const fs=12; let cols, drops;
-  function initMc(){ cols=Math.floor(mc.width/fs); drops=Array(cols).fill(1); }
-  initMc();
-  setInterval(()=>{
-    mctx.fillStyle='rgba(6,15,30,0.09)';
-    mctx.fillRect(0,0,mc.width,mc.height);
-    mctx.font=fs+'px "Space Mono",monospace';
-    drops.forEach((y,i)=>{
-      const c=chars[Math.floor(Math.random()*chars.length)];
-      mctx.fillStyle='rgba(201,162,39,'+(Math.random()*.6+.15)+')';
-      mctx.fillText(c,i*fs,y*fs);
-      if(y*fs>mc.height&&Math.random()>.975) drops[i]=0;
-      drops[i]++;
-    });
-  },55);
-})();
-
-// ── TERMINAL NEWS MARQUEE（官網新聞亮點跑馬燈）──
-// Data: data/news-highlights.json (updated monthly) -> embedded copy. One sentence per item, typewriter style.
-// Every official link is forced to carry desktop=true (no bounce-back loop).
-(function(){
-  const box=document.getElementById('terminal-lines');
-  const body=box && box.closest('.terminal-body');
-  if(!box||!body) return;
-  // Monthly update: replace data/news-highlights.json only (FALLBACK below is a copy for offline use)
-  const SOURCES=['data/news-highlights.json'];
-  const FALLBACK={version:'2026-12-04',items:[{"src": "foodsci", "src_label": "東海食科", "id": 120, "date": "2026-07-14", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=120&desktop=true", "keywords": ["生成式 AI", "冠軍"], "highlight": ["生成式 AI 助攻，食科奪 AI 競賽冠軍"]}, {"src": "thu", "src_label": "東海大學", "id": 2026040052, "date": "2026-04-22", "url": "https://tevent.thu.edu.tw/tEvent_front/tEvent.php?type=0&page=1&conference_code=2026040052", "keywords": ["精準營養"], "highlight": ["食科承辦教育部精準營養課程"]}, {"src": "thu", "src_label": "東海大學", "id": 20260420, "date": "2026-04-20", "url": "https://www.thu.edu.tw/", "keywords": ["AI", "永續"], "highlight": ["AI × 永續，東海三連霸天下公民獎"]}, {"src": "foodsci", "src_label": "東海食科", "id": 117, "date": "2026-04-18", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&id=117&desktop=true", "keywords": ["AI", "決策者"], "highlight": ["AI 是工具，食品科學家才是決策者"]}, {"src": "foodsci", "src_label": "東海食科", "id": 116, "date": "2026-04-18", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&id=116&desktop=true", "keywords": ["跨足", "營養"], "highlight": ["食品科學：跨足農業、化學與營養"]}, {"src": "thu", "src_label": "東海大學", "id": 4581, "date": "2026-03-26", "url": "https://www.thu.edu.tw/web/news/detail.php?cid=23&id=4581", "keywords": ["日本", "火星任務基地"], "highlight": ["日本鳥取大學來訪，參觀火星任務基地"]}, {"src": "foodsci", "src_label": "東海食科", "id": 111, "date": "2026-03-14", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=111&desktop=true", "keywords": ["發酵", "金獎"], "highlight": ["本土酵母發酵咖啡，奪教育部金獎"]}, {"src": "thu", "src_label": "東海大學", "id": 20260310, "date": "2026-03-10", "url": "https://tpitph.thu.edu.tw/", "keywords": ["AIoT", "智慧監控"], "highlight": ["食品加工實作區導入 AIoT 智慧監控"]}, {"src": "foodsci", "src_label": "東海食科", "id": 105, "date": "2026-01-18", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=105&desktop=true", "keywords": ["校友楷模", "20%"], "highlight": ["校友楷模：讓薯片產能提升 20%"]}, {"src": "foodsci", "src_label": "東海食科", "id": 92, "date": "2025-12-29", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=92&desktop=true", "keywords": ["龍眼花", "腸道保健"], "highlight": ["龍眼花開發成腸道保健生技產品"]}, {"src": "foodsci", "src_label": "東海食科", "id": 70, "date": "2025-12-12", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=70&desktop=true", "keywords": ["創新實務"], "highlight": ["食科生獲創新實務實作競賽獎"]}, {"src": "foodsci", "src_label": "東海食科", "id": 68, "date": "2025-12-08", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=68&desktop=true", "keywords": ["質譜技術", "食品安全"], "highlight": ["用質譜技術為食品安全把關"]}, {"src": "foodsci", "src_label": "東海食科", "id": 67, "date": "2025-11-28", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=67&desktop=true", "keywords": ["AI", "食品科學"], "highlight": ["AI 工具走進食品科學研究"]}, {"src": "foodsci", "src_label": "東海食科", "id": 21, "date": "2024-12-11", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=21&desktop=true", "keywords": ["康普茶", "食力創新"], "highlight": ["柳橙康普茶發泡錠，食力創新得獎"]}, {"src": "foodsci", "src_label": "東海食科", "id": 22, "date": "2024-12-11", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=22&desktop=true", "keywords": ["紅豆威士忌", "創新"], "highlight": ["紅豆威士忌《忌相思》創新得獎"]}]};
-  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  let visible=false;
-  const waitVisible=async()=>{while(!visible||document.hidden){await sleep(400);}};
-
-  function desktopUrl(it){
-    const fallback='https://foodsci.thu.edu.tw/web/news/list.php?desktop=true';
-    try{
-      const u=new URL(it.url||('https://foodsci.thu.edu.tw/web/news/detail.php?cid='+(it.cid||'')+'&id='+it.id));
-      if(/(^|\.)foodsci\.thu\.edu\.tw$/i.test(u.hostname)){u.searchParams.set('desktop','true');return u.toString();}
-      if(/(^|\.)thu\.edu\.tw$/i.test(u.hostname)) return u.toString();
-      return fallback;
-    }catch(e){return fallback;}
-  }
-  function valid(d){
-    return d&&Array.isArray(d.items)&&d.items.filter(it=>it&&it.id&&Array.isArray(it.highlight)&&it.highlight.length).length>=2;
-  }
-  async function load(){
-    for(const src of SOURCES){
-      try{
-        const ctl=('AbortController' in window)?new AbortController():null;
-        const t=ctl?setTimeout(()=>ctl.abort(),5000):0;
-        const r=await fetch(src+(src.indexOf('?')<0?'?t=':'&t=')+Math.floor(Date.now()/600000),{cache:'no-store',signal:ctl?ctl.signal:undefined});
-        if(t) clearTimeout(t);
-        if(!r.ok) continue;
-        const d=await r.json();
-        if(valid(d)) return d;
-      }catch(e){/* try next source */}
-    }
-    return FALLBACK;
-  }
-
-  // keep the newest lines; drop the oldest once the window is full (marquee scroll)
-  function trim(){
-    let guard=0;
-    while(box.offsetHeight>body.clientHeight-36 && box.firstChild && guard++<40){
-      box.removeChild(box.firstChild);
-      // never leave a date/link line without its sentence
-      while(box.firstChild && box.firstChild.classList && box.firstChild.classList.contains('t-meta')) box.removeChild(box.firstChild);
-    }
-  }
-  function addLine(cls){
-    const div=document.createElement('div');
-    div.className='t-line '+cls+' t-new';
-    box.appendChild(div);
-    trim();
-    return div;
-  }
-  // Classic typewriter: fast keystrokes with slight human jitter, block cursor, short pause on punctuation
-  // split a sentence into plain / keyword segments so keywords can be coloured while typing
-  function segments(text,kws){
-    const marks=new Array(Array.from(text).length).fill(false);
-    const chars=Array.from(text);
-    (kws||[]).forEach(k=>{
-      const kk=String(k||'').trim(); if(!kk) return;
-      const flat=chars.join(''); let from=0, at;
-      while((at=flat.indexOf(kk,from))>=0){
-        const start=Array.from(flat.slice(0,at)).length, len=Array.from(kk).length;
-        for(let j=start;j<start+len;j++) marks[j]=true;
-        from=at+kk.length;
-      }
-    });
-    const segs=[];
-    chars.forEach((c,i)=>{
-      const last=segs[segs.length-1];
-      if(last&&last.kw===marks[i]) last.t.push(c); else segs.push({kw:marks[i],t:[c]});
-    });
-    return segs;
-  }
-  // Classic typewriter: fast keystrokes with slight human jitter, block cursor, short pause on punctuation
-  async function type(el,text,speed,kws){
-    const cur=document.createElement('span'); cur.className='t-cursor'; cur.textContent='█';
-    el.appendChild(cur);
-    const segs=segments(text,kws);
-    for(const sg of segs){
-      const span=document.createElement('span'); if(sg.kw) span.className='kw';
-      el.insertBefore(span,cur);
-      if(reduce){span.textContent=sg.t.join(''); continue;}
-      for(let i=0;i<sg.t.length;i++){
-        await waitVisible();
-        span.textContent+=sg.t[i];
-        const jitter=speed*(0.6+Math.random()*0.8);
-        await sleep(/[，。、；：]/.test(sg.t[i])?speed*3:jitter);
-      }
-      trim();
-    }
-    if(!reduce) await sleep(120);
-    cur.remove(); trim();
-  }
-
-  // Old-school typewriter: one news item per line, typed fast; each line one colour
-  // (bright yellow / yellow / bright green in turn); older lines roll up and out
-  async function run(){
-    const data=await load();
-    const items=data.items.filter(it=>it&&Array.isArray(it.highlight)&&it.highlight.length);
-    box.textContent='';
-    await waitVisible();
-    let k=0;
-    for(;;){
-      const it=items[k%items.length];
-      const line=document.createElement('div');
-      line.className='t-line out-zh news-hl t-new c'+(k%3); k++;
-      const a=document.createElement('a'); a.target='_blank'; a.rel='noopener noreferrer';
-      a.href=desktopUrl(it);
-      a.setAttribute('aria-label',String(it.highlight[0]||'')+'，點一下閱讀全文');
-      const pr=document.createElement('span'); pr.className='prompt'; pr.textContent='▸';
-      line.appendChild(pr); line.appendChild(a); box.appendChild(line); trim();
-      await waitVisible();
-      await type(a,String(it.highlight[0]||''),reduce?0:16);
-      await sleep(reduce?4000:450);
-    }
-  }
-
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(es=>es.forEach(e=>{visible=e.isIntersecting;}),{threshold:.05})
-      .observe(document.querySelector('.terminal-container'));
-  }else{visible=true;}
-  run();
-})();
+/* 終端機新聞備援資料：讀不到 data/news-highlights.json 時使用，內容與該檔同步 */
+window.NEWS_FALLBACK={version:'2026-12-04',items:[{"src": "foodsci", "src_label": "東海食科", "id": 120, "date": "2026-07-14", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=120&desktop=true", "keywords": ["生成式 AI", "冠軍"], "highlight": ["生成式 AI 助攻，食科奪 AI 競賽冠軍"]}, {"src": "thu", "src_label": "東海大學", "id": 2026040052, "date": "2026-04-22", "url": "https://tevent.thu.edu.tw/tEvent_front/tEvent.php?type=0&page=1&conference_code=2026040052", "keywords": ["精準營養"], "highlight": ["食科承辦教育部精準營養課程"]}, {"src": "thu", "src_label": "東海大學", "id": 20260420, "date": "2026-04-20", "url": "https://www.thu.edu.tw/", "keywords": ["AI", "永續"], "highlight": ["AI × 永續，東海三連霸天下公民獎"]}, {"src": "foodsci", "src_label": "東海食科", "id": 117, "date": "2026-04-18", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&id=117&desktop=true", "keywords": ["AI", "決策者"], "highlight": ["AI 是工具，食品科學家才是決策者"]}, {"src": "foodsci", "src_label": "東海食科", "id": 116, "date": "2026-04-18", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=6&id=116&desktop=true", "keywords": ["跨足", "營養"], "highlight": ["食品科學：跨足農業、化學與營養"]}, {"src": "thu", "src_label": "東海大學", "id": 4581, "date": "2026-03-26", "url": "https://www.thu.edu.tw/web/news/detail.php?cid=23&id=4581", "keywords": ["日本", "火星任務基地"], "highlight": ["日本鳥取大學來訪，參觀火星任務基地"]}, {"src": "foodsci", "src_label": "東海食科", "id": 111, "date": "2026-03-14", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=111&desktop=true", "keywords": ["發酵", "金獎"], "highlight": ["本土酵母發酵咖啡，奪教育部金獎"]}, {"src": "thu", "src_label": "東海大學", "id": 20260310, "date": "2026-03-10", "url": "https://tpitph.thu.edu.tw/", "keywords": ["AIoT", "智慧監控"], "highlight": ["食品加工實作區導入 AIoT 智慧監控"]}, {"src": "foodsci", "src_label": "東海食科", "id": 105, "date": "2026-01-18", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=105&desktop=true", "keywords": ["校友楷模", "20%"], "highlight": ["校友楷模：讓薯片產能提升 20%"]}, {"src": "foodsci", "src_label": "東海食科", "id": 92, "date": "2025-12-29", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=92&desktop=true", "keywords": ["龍眼花", "腸道保健"], "highlight": ["龍眼花開發成腸道保健生技產品"]}, {"src": "foodsci", "src_label": "東海食科", "id": 70, "date": "2025-12-12", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=70&desktop=true", "keywords": ["創新實務"], "highlight": ["食科生獲創新實務實作競賽獎"]}, {"src": "foodsci", "src_label": "東海食科", "id": 68, "date": "2025-12-08", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=68&desktop=true", "keywords": ["質譜技術", "食品安全"], "highlight": ["用質譜技術為食品安全把關"]}, {"src": "foodsci", "src_label": "東海食科", "id": 67, "date": "2025-11-28", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=1&id=67&desktop=true", "keywords": ["AI", "食品科學"], "highlight": ["AI 工具走進食品科學研究"]}, {"src": "foodsci", "src_label": "東海食科", "id": 21, "date": "2024-12-11", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=21&desktop=true", "keywords": ["康普茶", "食力創新"], "highlight": ["柳橙康普茶發泡錠，食力創新得獎"]}, {"src": "foodsci", "src_label": "東海食科", "id": 22, "date": "2024-12-11", "url": "https://foodsci.thu.edu.tw/web/news/detail.php?cid=5&id=22&desktop=true", "keywords": ["紅豆威士忌", "創新"], "highlight": ["紅豆威士忌《忌相思》創新得獎"]}]};
 </script>
+<script src="assets/js/site.js" defer></script>
 
 <!-- LOOP-NOTICE: if the official site keeps sending this tab back here, show a manual
      "open desktop version" bar. Display only; it never navigates on its own. -->
